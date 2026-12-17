@@ -226,6 +226,8 @@
   D.glossary = [
     ['Phishing', 'Wyłudzanie danych przez podszywanie się (e-mail, SMS, strona) – „łowienie” ofiar na przynętę.'],
     ['Smishing', 'Phishing przez SMS.'],
+    ['Domena', 'Nazwa strony w internecie, np. bankzaufania.pl – zarejestrowana na właściciela, który tylko sam może tworzyć adresy z tą końcówką. W adresie to ostatnie człony nazwy przed pierwszym „/” (a gdy go nie ma – na końcu adresu).'],
+    ['Poddomena', 'Część dopisana przed domeną, np. „online.” w online.bankzaufania.pl. Tworzy ją właściciel domeny – ale oszust może dopisać nazwę banku przed SWOJĄ domeną (bankzaufania.pl.logowanie-24.com).'],
     ['Vishing', 'Phishing przez rozmowę telefoniczną (voice).'],
     ['Quishing', 'Phishing przez kod QR – kod prowadzi do fałszywej strony.'],
     ['Socjotechnika', 'Manipulowanie ludźmi, aby sami wykonali działanie korzystne dla przestępcy.'],

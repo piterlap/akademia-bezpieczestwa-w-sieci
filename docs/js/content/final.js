@@ -20,7 +20,7 @@
     { mod: 2, q: 'Który adres prowadzi do strony banku „Bank Zaufania” (bankzaufania.pl)?',
       scene: '<p>Do wyboru cztery adresy (przykład szkoleniowy – nie są to aktywne linki):</p>',
       options: ['<span class="mono">bankzaufania.pl.logowanie-bezpieczne.com</span>', '<span class="mono">bankzaufania-pl.com</span>', '<span class="mono">www.bankzaufania.pl/logowanie</span>', '<span class="mono">bankzaufania.weryfikacja.pl</span>'],
-      correct: [2], explain: 'Liczy się główna domena – ostatni człon przed pierwszym ukośnikiem „/”: <b>bankzaufania.pl</b>. W pozostałych domenach właścicielem jest ktoś inny (logowanie-bezpieczne.com, bankzaufania-pl.com, weryfikacja.pl).' },
+      correct: [2], explain: 'Liczy się domena – końcówka nazwy strony, czyli tekstu do pierwszego ukośnika „/” (a gdy go nie ma – do końca adresu): <b>bankzaufania.pl</b>. „www.” to tylko poddomena. W pozostałych domenach właścicielem jest ktoś inny (logowanie-bezpieczne.com, bankzaufania-pl.com, weryfikacja.pl).' },
     { mod: 2, scene: U.sms('SzybkaPaczka', 'Twoja przesylka zostala wstrzymana z powodu niepelnego adresu. Uzupelnij dane i oplac 1,99 zl w ciagu 24h: ' + U.link('szybkapaczka-dostawa.info/pl')),
       type: 'multi', q: 'Wskaż sygnały ostrzegawcze w tym SMS-ie (zaznacz wszystkie):',
       options: ['Termin 24 godziny', 'Mała dopłata za dostawę', 'Link do domeny innej niż oficjalna strona firmy', 'Wiadomość wysłana SMS-em'],

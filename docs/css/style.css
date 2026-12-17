@@ -487,6 +487,21 @@ details.acc[open] summary { border-bottom: 1px solid var(--line); margin-bottom:
   .cert { border-color: #0a7f77; }
 }
 
+/* ---------- Budowa adresu strony (moduł 2) ---------- */
+.u-pr { color: var(--muted); }
+.u-sub { color: var(--accent2); }
+.u-dom { font-weight: 800; color: var(--text); background: var(--warn-bg); border-radius: 4px; padding: 0 3px; }
+.u-path { color: var(--muted); font-style: italic; }
+.url-demo { font-size: 1.05em; overflow-wrap: anywhere; margin: 6px 0 10px; }
+.url-legend { margin: 0; }
+.urlcases { display: grid; gap: 10px; margin: 12px 0; }
+@media (min-width: 760px) { .urlcases { grid-template-columns: 1fr 1fr; } }
+.urlcase { border: 1px solid var(--line); border-left: 5px solid var(--ok); border-radius: 12px; padding: 10px 14px; background: var(--card2); min-width: 0; }
+.urlcase.bad { border-left-color: var(--bad); }
+.urlcase p { margin: 4px 0; }
+.urlcase .url-demo { margin: 2px 0 4px; }
+.url-legend li { margin: 4px 0; }
+
 /* ---------- Przewijanie w ćwiczeniach ---------- */
 /* elementy, do których strona przewija, nie chowają się pod paskami */
 main .ex, main .ex-host, main .feedback, main .fb, main .outcome, main .res, main .inbox-read, main .inbox-sum, main .scorebox, main .choices { scroll-margin-top: 92px; scroll-margin-bottom: 96px; }
