@@ -476,3 +476,21 @@ details.acc[open] summary { border-bottom: 1px solid var(--line); margin-bottom:
   .card { box-shadow: none; border-color: #ccc; }
   .cert { border-color: #0a7f77; }
 }
+
+/* ---------- Nawigacja ćwiczeń (jedno ćwiczenie na podstronie) ---------- */
+.exnav { margin: 6px 0 14px; }
+.exnav .counter { margin: 0 0 8px; }
+.exnav-list { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.exnav-list a { flex: 0 0 auto; width: 230px; max-width: 78vw; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--card2); color: var(--text); text-decoration: none; scroll-snap-align: start; line-height: 1.3; }
+.exnav-list a:hover { border-color: var(--accent2); }
+.exnav-list a[aria-current="true"] { border-color: var(--accent); background: var(--card); box-shadow: 0 0 0 2px var(--accent) inset; }
+.exnav-list .n { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg2); font-weight: 800; font-size: .85em; }
+.exnav-list a[aria-current="true"] .n { background: var(--accent); color: var(--accent-ink); }
+.exnav-list .tt { font-weight: 700; font-size: .92em; min-width: 0; overflow-wrap: anywhere; }
+.exnav-list .st { display: block; font-weight: 600; font-size: .82em; margin-top: 3px; }
+.exnav-list .st.ok { color: var(--ok); }
+.exnav-pager { justify-content: space-between; }
+.exnav-pager .btn.primary { margin-left: auto; }
+/* elementy, do których strona przewija, nie chowają się pod paskami */
+main .ex, main .ex-host, main .feedback, main .fb, main .outcome, main .res, main .inbox-read, main .inbox-sum, main .scorebox, main .choices, main .exnav { scroll-margin-top: 92px; scroll-margin-bottom: 96px; }
+@media (min-width: 900px) { main .ex, main .ex-host, main .feedback, main .fb, main .outcome, main .res, main .inbox-read, main .inbox-sum, main .scorebox, main .choices, main .exnav { scroll-margin-bottom: 90px; } }

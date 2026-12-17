@@ -2,7 +2,7 @@
    Routing (#/...), zapis postępów w localStorage, punkty, odznaki, panel trenera. */
 (function () {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var BUILD = '17.12.2026';
   var KEY = 'abc-progress-v1';
   var D = window.ABCDATA;
@@ -191,7 +191,7 @@
     try {
       if (!p.length) { pageHome(); }
       else if (p[0] === 'kurs') { pageCourse(); title = 'Moduły kursu – ' + title; }
-      else if (p[0] === 'modul') { var m = modById(p[1]); if (!m) return notFound(); pageLesson(m, Math.max(1, Math.min(9, parseInt(p[2], 10) || firstStep(m)))); title = 'Moduł ' + m.num + ': ' + m.title; }
+      else if (p[0] === 'modul') { var m = modById(p[1]); if (!m) return notFound(); pageLesson(m, Math.max(1, Math.min(9, parseInt(p[2], 10) || firstStep(m))), parseInt(p[3], 10) || 0); title = 'Moduł ' + m.num + ': ' + m.title; }
       else if (p[0] === 'test') { pageFinal(); title = 'Test końcowy – ' + title; }
       else if (p[0] === 'certyfikat') { pageCert(); title = 'Certyfikat – ' + title; }
       else if (p[0] === 'pomoc') { pageHelp(p[1]); title = 'Pomoc: co się stało? – ' + title; }
@@ -271,7 +271,7 @@
   }
 
   /* ================= Lekcja ================= */
-  function pageLesson(m, step) {
+  function pageLesson(m, step, exNum) {
     var key = STEPS[step - 1][0];
     var v = S.visited[m.id] = S.visited[m.id] || [];
     if (v.indexOf(key) < 0) v.push(key);
@@ -282,6 +282,7 @@
       return '<a href="#/modul/' + m.id + '/' + (i + 1) + '" class="' + (vis ? 'visited' : '') + '"' + (i + 1 === step ? ' aria-current="step"' : '') + '><span class="n">' + (vis && i + 1 !== step ? '✓' : (i + 1)) + '</span>' + s[1] + '</a>';
     }).join('') + '</nav>';
     var body = '';
+    var exi = key === 'sim' ? pickExercise(m, exNum) : 0;
     switch (key) {
       case 'intro':
         body = '<h2>🎯 Co dzisiaj poznamy?</h2>' + m.intro +
@@ -294,7 +295,7 @@
         break;
       case 'sim':
         body = '<h2>🎮 Symulacja – Twoja decyzja</h2><p class="muted">Ćwiczenia są całkowicie bezpieczne: żadne linki nie działają, nic nie jest wysyłane, nie wpisujesz prawdziwych danych. Każde ćwiczenie możesz powtarzać – liczy się najlepszy wynik.</p>' +
-          m.exercises.map(function (e, i) { return '<section class="card" id="ex-' + e.id + '" data-ex="' + i + '"></section>'; }).join('');
+          exNavHtml(m, exi) + '<section class="card ex-host" id="ex-' + m.exercises[exi].id + '" data-ex="' + exi + '"></section>' + exPagerHtml(m, exi);
         break;
       case 'debrief': body = '<h2>💡 Omówienie</h2>' + m.debrief + exResultsTable(m); break;
       case 'rules': body = '<h2>✅ Zasady bezpieczeństwa – co zapamiętać?</h2><ol class="rules">' + m.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol>'; break;
@@ -307,7 +308,7 @@
       stepper + '<article class="card">' + body + '</article>' +
       (m.sources && (key === 'mech' || key === 'rules' || key === 'task') ? '<details class="acc"><summary>📘 Źródła do tego modułu (weryfikacja: ' + D.verified + ')</summary>' + srcLinks(m.sources) + '</details>' : '') +
       '<nav class="lesson-nav" aria-label="Nawigacja lekcji">' + prev + next + '</nav>';
-    if (key === 'sim') mountExercises(m);
+    if (key === 'sim') mountExercise(m, exi);
     if (key === 'quiz') mountQuiz(m);
     if (key === 'task') wireTask(m);
     var cur = $('.stepper [aria-current="step"]');
@@ -318,20 +319,51 @@
     if (i < MODS.length - 1) return '<a class="btn primary" href="#/modul/' + MODS[i + 1].id + '/1">Moduł ' + MODS[i + 1].num + ' →</a>';
     return '<a class="btn primary" href="#/test">Test końcowy →</a>';
   }
-  function mountExercises(m) {
-    m.exercises.forEach(function (e, i) {
-      var host = $('[data-ex="' + i + '"]');
-      X.render(host, e, {
-        prev: S.ex[exKey(m, e)] || null,
-        done: function (score, max, info) {
-          var wasComplete = modComplete(m);
-          recordEx(m, e, score, max, info);
-          var tag = $('.ex-head .tag', host);
-          var r = S.ex[exKey(m, e)];
-          if (tag && r) { tag.className = 'tag ok'; tag.textContent = '✓ Ukończone · ' + r.best + '/' + r.max + ' pkt'; }
-          if (!wasComplete && modComplete(m)) toast('🎉 Moduł ' + m.num + ' ukończony!');
-        }
-      });
+  /* Jedno ćwiczenie na podstronie: #/modul/m1/5/2 = drugie ćwiczenie modułu 1 */
+  function exUrl(m, i) { return '#/modul/' + m.id + '/5/' + (i + 1); }
+  function pickExercise(m, n) {
+    var N = m.exercises.length;
+    if (n >= 1 && n <= N) return n - 1;
+    if (!exDone(m)) return 0; // pierwsza wizyta: zawsze od pierwszego ćwiczenia
+    for (var i = 0; i < N; i++) { var e = m.exercises[i]; if (!e.tool && !(S.ex[exKey(m, e)] && S.ex[exKey(m, e)].done)) return i; }
+    return 0;
+  }
+  function exStatus(m, e) {
+    if (e.tool) return '<span class="st muted">🧰 narzędzie</span>';
+    var r = S.ex[exKey(m, e)];
+    return r && r.done ? '<span class="st ok">✓ ' + r.best + '/' + r.max + ' pkt</span>' : '<span class="st muted">do wykonania</span>';
+  }
+  function exNavHtml(m, cur) {
+    if (m.exercises.length < 2) return '';
+    return '<nav class="exnav" aria-label="Ćwiczenia w tym module"><p class="counter">Ćwiczenie ' + (cur + 1) + ' z ' + m.exercises.length + ' – wybierz:</p><div class="exnav-list">' +
+      m.exercises.map(function (e, i) {
+        return '<a href="' + exUrl(m, i) + '" data-i="' + i + '"' + (i === cur ? ' aria-current="true"' : '') + '><span class="n">' + (i + 1) + '</span><span class="tt">' + e.icon + ' ' + e.title + exStatus(m, e) + '</span></a>';
+      }).join('') + '</div></nav>';
+  }
+  function exPagerHtml(m, cur) {
+    var N = m.exercises.length;
+    if (N < 2) return '';
+    return '<div class="btnrow exnav-pager">' +
+      (cur > 0 ? '<a class="btn" href="' + exUrl(m, cur - 1) + '">← Poprzednie ćwiczenie</a>' : '') +
+      (cur < N - 1 ? '<a class="btn primary" href="' + exUrl(m, cur + 1) + '">Następne ćwiczenie: ' + m.exercises[cur + 1].icon + ' ' + m.exercises[cur + 1].title + ' →</a>' : '') + '</div>';
+  }
+  function mountExercise(m, i) {
+    var e = m.exercises[i];
+    var cur = $('.exnav-list a[aria-current="true"]');
+    if (cur) cur.parentNode.scrollLeft = Math.max(0, cur.offsetLeft - cur.parentNode.offsetLeft - 8);
+    var host = $('[data-ex="' + i + '"]');
+    X.render(host, e, {
+      prev: S.ex[exKey(m, e)] || null,
+      done: function (score, max, info) {
+        var wasComplete = modComplete(m);
+        recordEx(m, e, score, max, info);
+        var tag = $('.ex-head .tag', host);
+        var r = S.ex[exKey(m, e)];
+        if (tag && r) { tag.className = 'tag ok'; tag.textContent = '✓ Ukończone · ' + r.best + '/' + r.max + ' pkt'; }
+        var nav = $('.exnav a[data-i="' + i + '"] .st');
+        if (nav && r) { nav.className = 'st ok'; nav.textContent = '✓ ' + r.best + '/' + r.max + ' pkt'; }
+        if (!wasComplete && modComplete(m)) toast('🎉 Moduł ' + m.num + ' ukończony!');
+      }
     });
     var left = scorable(m).length - exDone(m);
     if (left > 0) {
@@ -343,9 +375,10 @@
   }
   function exResultsTable(m) {
     return '<h3>Twoje wyniki w ćwiczeniach</h3><div class="table-wrap"><table><thead><tr><th>Ćwiczenie</th><th>Wynik</th></tr></thead><tbody>' +
-      m.exercises.filter(function (e) { return !e.tool; }).map(function (e) {
+      m.exercises.map(function (e, i) {
+        if (e.tool) return '';
         var r = S.ex[exKey(m, e)];
-        return '<tr><td>' + e.icon + ' ' + e.title + '</td><td>' + (r && r.done ? '<span class="tag ok">' + r.best + '/' + r.max + ' pkt</span>' : '<a href="#/modul/' + m.id + '/5">jeszcze nie wykonane</a>') + '</td></tr>';
+        return '<tr><td><a href="' + exUrl(m, i) + '">' + e.icon + ' ' + e.title + '</a></td><td>' + (r && r.done ? '<span class="tag ok">' + r.best + '/' + r.max + ' pkt</span>' : '<a href="' + exUrl(m, i) + '">jeszcze nie wykonane</a>') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   function mountQuiz(m) {
@@ -672,7 +705,7 @@
       (m.trainer.tips ? '<div class="box rec"><span class="lbl">✅ Wskazówki dla prowadzącego</span>' + m.trainer.tips + '</div>' : '') + '</div>' +
       '<div class="card"><h2>💬 Pytania do rodziny</h2><ol class="discuss">' + m.trainer.questions.map(function (q) { return '<li>' + q + '</li>'; }).join('') + '</ol></div>' +
       '<div class="card"><h2>▶️ Otwórz lekcję na wspólnym ekranie</h2><div class="grid g3">' + STEPS.map(function (s, i) { return '<a class="btn" href="#/modul/' + m.id + '/' + (i + 1) + '">' + s[2] + ' ' + (i + 1) + '. ' + s[1] + '</a>'; }).join('') + '</div>' +
-      '<h3 style="margin-top:16px">Ćwiczenia w tym module</h3><ul>' + m.exercises.map(function (e) { return '<li>' + e.icon + ' <a href="#/modul/' + m.id + '/5">' + e.title + '</a>' + (e.tool ? ' <small class="muted">(narzędzie)</small>' : '') + '</li>'; }).join('') + '</ul></div>' +
+      '<h3 style="margin-top:16px">Ćwiczenia w tym module</h3><ul>' + m.exercises.map(function (e, i) { return '<li>' + e.icon + ' <a href="' + exUrl(m, i) + '">' + e.title + '</a>' + (e.tool ? ' <small class="muted">(narzędzie)</small>' : '') + '</li>'; }).join('') + '</ul></div>' +
       '<div class="card"><h2>🔑 Quiz – odpowiedzi i wyjaśnienia</h2>' + m.quiz.map(function (q, i) {
         return '<details class="acc"><summary>' + (i + 1) + '. ' + q.q.replace(/<[^>]+>/g, '') + '</summary>' + (q.scene || '') + '<ul>' + q.options.map(function (o, j) { return '<li>' + (q.correct.indexOf(j) >= 0 ? '✅ <b>' + o + '</b>' : '▫️ ' + o) + '</li>'; }).join('') + '</ul><p>' + q.explain + '</p></details>';
       }).join('') + '<div class="btnrow"><a class="btn primary" href="#/trener/test?m=' + m.id + '">👨‍👩‍👧 Wspólny quiz z tego modułu</a></div></div>';
@@ -712,8 +745,16 @@
       var fn = function () { applySettings(); };
       if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn);
     }
-    window.addEventListener('hashchange', function () {
+    window.addEventListener('hashchange', function (ev) {
       route();
+      // Przejście między ćwiczeniami tego samego modułu: pokaż od razu nawigację ćwiczeń i ćwiczenie
+      var re = /#\/modul\/([^\/]+)\/5(\/|$)/, a = re.exec(location.hash), b = re.exec((ev && ev.oldURL) || '');
+      var nav = a && b && a[1] === b[1] ? $('.exnav') : null;
+      if (nav) {
+        var bar = $('.topbar');
+        window.scrollTo(0, Math.max(0, nav.getBoundingClientRect().top + (window.pageYOffset || 0) - (bar ? bar.offsetHeight : 0) - 10));
+        return;
+      }
       window.scrollTo(0, 0);
       try { main.focus({ preventScroll: true }); } catch (e) { /* ignoruj */ }
     });

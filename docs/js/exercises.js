@@ -10,6 +10,13 @@
   X.esc = esc;
   function list(arr, cls) { if (!arr || !arr.length) return ''; return '<ul class="' + cls + '">' + arr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
   function scrollTo(el) { if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { el.scrollIntoView(); } } }
+  // przewija tak, aby początek elementu był tuż pod górnym (przyklejonym) paskiem
+  function scrollTop(el) {
+    if (!el || !el.getBoundingClientRect) return;
+    var bar = document.querySelector('.topbar');
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - (bar ? bar.offsetHeight : 0) - 10;
+    try { window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+  }
   function focusEl(el) { if (el) { el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function rnd(n) { if (window.crypto && window.crypto.getRandomValues) { var a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] % n; } return Math.floor(Math.random() * n); }
@@ -112,7 +119,7 @@
         '<h4>🚩 Sygnały ostrzegawcze</h4>' + list(ex.flags, 'flaglist') +
         '<h4>✅ Właściwe postępowanie</h4>' + list(ex.right, 'oklist') + '</div>' +
         '<div class="btnrow"><button type="button" class="btn" data-act="again">🔁 Spróbuj jeszcze raz (inne decyzje)</button></div>';
-      out.querySelector('[data-act="again"]').onclick = function () { start(); scrollTo(wrap); };
+      out.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
       var score = 20 + (kind === 'good' ? 10 : 0);
       done(ctx, score, 30, { ending: kind });
       focusEl(out.querySelector('.feedback'));
@@ -162,7 +169,7 @@
           '<div class="btnrow end"><button type="button" class="btn primary" data-act="next">' + (idx < ex.items.length - 1 ? 'Następny scenariusz →' : 'Zobacz wynik →') + '</button></div>';
         fb.querySelector('[data-act="next"]').onclick = function () {
           idx++;
-          if (idx < ex.items.length) { item(); scrollTo(wrap); focusEl(wrap.querySelector('.counter')); }
+          if (idx < ex.items.length) { item(); focusEl(wrap.querySelector('.counter')); scrollTop(wrap); }
           else summary();
         };
         focusEl(fb.querySelector('.feedback'));
@@ -176,9 +183,9 @@
       wrap.innerHTML = head(ex, ctx) + '<div class="scorebox"><div class="big">' + right + ' / ' + ex.items.length + '</div><div>trafnych decyzji' + (part ? ' (+ ' + part + ' częściowo)' : '') + ' · ' + score + ' pkt</div></div>' +
         (ex.summary ? '<div class="box rec"><span class="lbl">✅ Do zapamiętania</span>' + ex.summary + '</div>' : '') +
         '<div class="btnrow"><button type="button" class="btn" data-act="again">🔁 Powtórz ćwiczenie</button></div>';
-      wrap.querySelector('[data-act="again"]').onclick = function () { start(); scrollTo(wrap); };
+      wrap.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
       focusEl(wrap.querySelector('.scorebox'));
-      scrollTo(wrap);
+      scrollTop(wrap);
     }
     start();
   };
@@ -226,11 +233,11 @@
         '<p class="q-text">Jak oceniasz tę wiadomość?</p><div class="verdicts">' +
         ['safe', 'suspicious', 'fraud'].map(function (v) { return '<button type="button" class="btn ' + VERD[v][3] + '" data-v="' + v + '">' + VERD[v][0] + ' ' + VERD[v][1] + (m.verdict === v ? '<span class="ans">✔</span>' : '') + '</button>'; }).join('') +
         '</div><div class="fb"></div>';
-      box.querySelector('[data-act="back"]').onclick = function () { wrap.querySelector('.inbox').classList.remove('reading'); cur = null; renderList(); scrollTo(wrap); };
+      box.querySelector('[data-act="back"]').onclick = function () { wrap.querySelector('.inbox').classList.remove('reading'); cur = null; renderList(); scrollTop(wrap); };
       if (ans[i]) feedback(i, ans[i].v, true);
       else box.querySelector('.verdicts').onclick = function (e) { var b = e.target.closest('button[data-v]'); if (b) feedback(i, b.getAttribute('data-v')); };
       renderList();
-      scrollTo(box);
+      scrollTop(box);
     }
     function feedback(i, v, again) {
       var m = ex.messages[i];
@@ -272,7 +279,7 @@
       s.innerHTML = '<div class="scorebox"><div class="big">' + exact + ' / ' + ex.messages.length + '</div><div>wiadomości ocenionych dokładnie trafnie · ' + score + ' pkt</div></div>' +
         (ex.summary ? '<div class="box rec"><span class="lbl">✅ Do zapamiętania</span>' + ex.summary + '</div>' : '') +
         '<div class="btnrow"><button type="button" class="btn" data-act="again">🔁 Zacznij od nowa</button></div>';
-      s.querySelector('[data-act="again"]').onclick = function () { start(); scrollTo(wrap); };
+      s.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
       if (silent !== true) { focusEl(s.querySelector('.scorebox')); scrollTo(s); }
     }
     start();
@@ -333,7 +340,7 @@
         (ex.summary ? '<div class="box rec"><span class="lbl">✅ Do zapamiętania</span>' + ex.summary + '</div>' : '') +
         '<div class="btnrow"><button type="button" class="btn" data-act="again">🔁 Spróbuj ponownie</button></div>';
       wrap.querySelector('[data-act="check"]').disabled = true;
-      res.querySelector('[data-act="again"]').onclick = function () { start(); scrollTo(wrap); };
+      res.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
       focusEl(res.querySelector('.scorebox'));
       scrollTo(res);
     }
@@ -383,7 +390,7 @@
         '<p><b>Prawidłowa kolejność:</b></p><ol>' + ex.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
         (ex.explain ? '<p>' + ex.explain + '</p>' : '') + '</div>' +
         '<div class="btnrow"><button type="button" class="btn" data-act="again">🔁 Ułóż jeszcze raz</button></div>';
-      res.querySelector('[data-act="again"]').onclick = function () { start(); scrollTo(wrap); };
+      res.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
       focusEl(res.querySelector('.feedback'));
       scrollTo(res);
     }
@@ -434,8 +441,8 @@
         (s.note ? '<div class="box fact"><span class="lbl">📘 Dobrze wiedzieć</span>' + s.note + '</div>' : '') +
         '<h4>Przydatne kontakty</h4>' + X.contactsHtml() +
         (s.src ? '<p class="muted"><small>Źródła: ' + s.src.map(function (k) { var x = D.sources[k]; return x ? '<a href="' + x.url + '" target="_blank" rel="noopener noreferrer">' + x.name + '</a>' : ''; }).join(' · ') + '</small></p>' : '');
-      body.querySelector('[data-act="back"]').onclick = function () { menu(); scrollTo(body); };
-      scrollTo(body);
+      body.querySelector('[data-act="back"]').onclick = function () { menu(); scrollTop(body); };
+      scrollTop(body);
     }
     if (preselect) show(preselect); else menu();
   };
@@ -515,7 +522,7 @@
         '<div class="btnrow end"><button type="button" class="btn primary" data-act="next">' + (idx < Q.length - 1 ? 'Następne pytanie →' : 'Zakończ →') + '</button></div>';
       fb.querySelector('[data-act="next"]').onclick = function () {
         idx++;
-        if (idx < Q.length) { q(); scrollTo(root); focusEl(root.querySelector('.q-text')); }
+        if (idx < Q.length) { q(); focusEl(root.querySelector('.q-text')); scrollTop(root); }
         else finish();
       };
       focusEl(fb.querySelector('.feedback'));

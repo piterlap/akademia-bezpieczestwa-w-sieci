@@ -46,8 +46,15 @@ async function solveBranch(p, host, ex, strategy) {
     for (let s = 1; s <= 9; s++) { await p.goto(BASE + '#/modul/' + m.id + '/' + s); await p.waitForTimeout(20); }
     await p.goto(BASE + '#/modul/' + m.id + '/5');
     await p.waitForSelector('[data-ex="0"] .ex');
+    ok((await p.$$('.ex-host')).length === 1, m.id + ' jedno ćwiczenie na podstronie');
     for (let i = 0; i < m.ex.length; i++) {
       const e = m.ex[i];
+      if (i > 0) {
+        // przejście przyciskiem „Następne ćwiczenie”
+        await p.click('.exnav-pager .btn.primary');
+        await p.waitForSelector('[data-ex="' + i + '"] .ex');
+        ok((await p.$eval('.exnav .counter', x => x.textContent)).startsWith('Ćwiczenie ' + (i + 1) + ' z '), m.id + ' licznik ćwiczenia ' + (i + 1));
+      }
       const host = await p.$('[data-ex="' + i + '"]');
       const tag = m.id + '/' + e.id;
       if (e.type === 'branch') {
@@ -74,6 +81,11 @@ async function solveBranch(p, host, ex, strategy) {
           await hc(host, '.choices button:has(.ans)');
           ok(await host.$('.fb .feedback.ok'), tag + ' karta ' + k + ' feedback ok');
           await hc(host, '[data-act="next"]');
+          if (k < e.n - 1) {
+            await p.waitForTimeout(80);
+            const top = await host.evaluate(h => { const c = h.querySelector('.counter'); const bar = document.querySelector('.topbar').offsetHeight; const r = c.getBoundingClientRect(); return r.top >= bar - 1 && r.top < innerHeight; });
+            ok(top, tag + ' po „Następny scenariusz” początek scenariusza widoczny');
+          }
         }
         const sc = await host.$eval('.scorebox .big', x => x.textContent);
         ok(sc.startsWith(e.n + ' /'), tag + ' wynik kart ' + sc);
