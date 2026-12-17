@@ -148,6 +148,34 @@ async function solveBranch(p, host, ex, strategy) {
     ok(st, m.id + ' moduł ukończony');
   }
 
+  // Wznawianie: ćwiczenie w trakcie, ukończone ćwiczenie, rozmowa, quiz i test końcowy
+  await p.goto(BASE + '#/modul/m1/5/1');
+  ok(/Ukończone/.test(await p.$eval('[data-ex="0"]', x => x.innerText)) && await p.$('[data-act="redo"]'), 'ukończone ćwiczenie pokazuje wynik zamiast zaczynać od nowa');
+  await p.click('[data-act="redo"]');
+  for (let k = 0; k < 2; k++) { await p.click('[data-ex="0"] .choices button[data-i="0"]'); await p.click('[data-ex="0"] [data-act="next"]'); }
+  await p.click('.exnav-list a[data-i="1"]'); await p.waitForSelector('[data-ex="1"]');
+  await p.click('.exnav-list a[data-i="0"]'); await p.waitForSelector('[data-ex="0"] .counter');
+  ok((await p.$eval('[data-ex="0"] .counter', x => x.textContent)) === 'Scenariusz 3 z 6', 'ćwiczenie w trakcie wznawia się od miejsca przerwania');
+  ok(/w trakcie/.test(await p.$eval('.exnav-list a[data-i="0"]', x => x.innerText)), 'kafelek pokazuje „w trakcie”');
+  await p.reload(); await p.waitForSelector('[data-ex="0"] .counter');
+  ok((await p.$eval('[data-ex="0"] .counter', x => x.textContent)) === 'Scenariusz 3 z 6', 'wznowienie działa też po zamknięciu i ponownym otwarciu strony');
+  await p.goto(BASE + '#/modul/m3/5/1'); await p.click('[data-act="redo"]');
+  await p.click('[data-ex="0"] .choices button[data-i="0"]');
+  const lines1 = await p.$$eval('[data-ex="0"] .transcript .ln', x => x.length);
+  await p.goto(BASE + '#/modul/m3/5/2'); await p.goto(BASE + '#/modul/m3/5/1'); await p.waitForSelector('[data-ex="0"] .transcript');
+  ok((await p.$$eval('[data-ex="0"] .transcript .ln', x => x.length)) === lines1 + 1 && await p.$('[data-ex="0"] .choices button'), 'rozmowa wznawia się z całą dotychczasową historią');
+  await p.goto(BASE + '#/modul/m2/8'); await p.click('#quizBox [data-act="start"]');
+  for (let k = 0; k < 2; k++) { await p.click('#quizBox .choices button[data-i="0"]'); if (await p.$('#quizBox [data-act="check"]')) await p.click('#quizBox [data-act="check"]'); await p.click('#quizBox [data-act="next"]'); }
+  await p.goto(BASE + '#/modul/m2/7'); await p.goto(BASE + '#/modul/m2/8');
+  ok(await p.$('#quizBox [data-act="resume"]'), 'quiz: przycisk „Kontynuuj quiz”');
+  await p.click('#quizBox [data-act="resume"]');
+  ok((await p.$eval('#quizBox .counter', x => x.textContent)).startsWith('Pytanie 3 z'), 'quiz wznawia się od pytania 3');
+  await p.goto(BASE + '#/'); await p.goto(BASE + '#/test'); await p.click('[data-act="go"]');
+  for (let k = 0; k < 3; k++) { await p.click('#finalBox .choices button[data-i="0"]'); if (await p.$('#finalBox [data-act="check"]')) await p.click('#finalBox [data-act="check"]'); await p.click('#finalBox [data-act="next"]'); }
+  await p.goto(BASE + '#/'); await p.goto(BASE + '#/test');
+  await p.click('#finalBox [data-act="resume"]');
+  ok((await p.$eval('#finalBox .counter', x => x.textContent)).startsWith('Pytanie 4 z'), 'test końcowy wznawia się od pytania 4');
+
   // Po przejściu wszystkich modułów
   let info = await p.evaluate(() => ({ pts: ABCAPP.points(), max: ABCAPP.maxPoints(), lvl: ABCAPP.level().name, badges: ABCAPP.badges().filter(b => b.got).length, all: ABCAPP.badges().length }));
   console.log('Po modułach:', JSON.stringify(info));

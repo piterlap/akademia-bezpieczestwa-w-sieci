@@ -494,3 +494,4 @@ details.acc[open] summary { border-bottom: 1px solid var(--line); margin-bottom:
 /* elementy, do których strona przewija, nie chowają się pod paskami */
 main .ex, main .ex-host, main .feedback, main .fb, main .outcome, main .res, main .inbox-read, main .inbox-sum, main .scorebox, main .choices, main .exnav { scroll-margin-top: 92px; scroll-margin-bottom: 96px; }
 @media (min-width: 900px) { main .ex, main .ex-host, main .feedback, main .fb, main .outcome, main .res, main .inbox-read, main .inbox-sum, main .scorebox, main .choices, main .exnav { scroll-margin-bottom: 90px; } }
+.exnav-list .st.warn { color: var(--warn); }

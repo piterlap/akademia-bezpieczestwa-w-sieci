@@ -2,7 +2,7 @@
    Routing (#/...), zapis postępów w localStorage, punkty, odznaki, panel trenera. */
 (function () {
   'use strict';
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var BUILD = '17.12.2026';
   var KEY = 'abc-progress-v1';
   var D = window.ABCDATA;
@@ -32,7 +32,7 @@
   /* ================= Zapis postępów ================= */
   var storageOK = (function () { try { var k = '__abc_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } })();
   function defaults() {
-    return { v: 1, created: new Date().toISOString(), visited: {}, ex: {}, quiz: {}, task: {}, checks: {}, final: null, last: null, name: '',
+    return { v: 1, created: new Date().toISOString(), visited: {}, ex: {}, quiz: {}, task: {}, checks: {}, inprog: {}, final: null, last: null, name: '',
       settings: { theme: 'auto', font: 1, present: false, answers: false, trainer: false } };
   }
   function load() {
@@ -59,6 +59,15 @@
   function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
   function modById(id) { for (var i = 0; i < MODS.length; i++) if (MODS[i].id === id) return MODS[i]; return null; }
   function exKey(m, ex) { return m.id + '-' + ex.id; }
+  // zapis ćwiczenia/quizu w trakcie (żeby po przejściu gdzie indziej i powrocie kontynuować)
+  function inprogSaver(k, after) {
+    return function (st) {
+      if (!S.inprog || typeof S.inprog !== 'object') S.inprog = {};
+      if (st) S.inprog[k] = st; else delete S.inprog[k];
+      save();
+      if (after) after(st);
+    };
+  }
   function scorable(m) { return m.exercises.filter(function (e) { return !e.tool; }); }
   function toast(msg) {
     var t = document.getElementById('toast');
@@ -331,6 +340,7 @@
   function exStatus(m, e) {
     if (e.tool) return '<span class="st muted">🧰 narzędzie</span>';
     var r = S.ex[exKey(m, e)];
+    if (S.inprog && S.inprog[exKey(m, e)]) return '<span class="st warn">⏸ w trakcie</span>';
     return r && r.done ? '<span class="st ok">✓ ' + r.best + '/' + r.max + ' pkt</span>' : '<span class="st muted">do wykonania</span>';
   }
   function exNavHtml(m, cur) {
@@ -352,9 +362,16 @@
     var cur = $('.exnav-list a[aria-current="true"]');
     if (cur) cur.parentNode.scrollLeft = Math.max(0, cur.offsetLeft - cur.parentNode.offsetLeft - 8);
     var host = $('[data-ex="' + i + '"]');
+    var k = exKey(m, e);
     X.render(host, e, {
-      prev: S.ex[exKey(m, e)] || null,
+      prev: S.ex[k] || null,
+      saved: (S.inprog && S.inprog[k]) || null,
+      save: inprogSaver(k, function (st) {
+        var nav = $('.exnav a[data-i="' + i + '"] .st');
+        if (nav && st) { nav.className = 'st warn'; nav.textContent = '⏸ w trakcie'; }
+      }),
       done: function (score, max, info) {
+        if (S.inprog) delete S.inprog[k];
         var wasComplete = modComplete(m);
         recordEx(m, e, score, max, info);
         var tag = $('.ex-head .tag', host);
@@ -387,12 +404,15 @@
     function intro() {
       box.innerHTML = '<p>' + m.quiz.length + ' pytań. Po każdej odpowiedzi zobaczysz wyjaśnienie. Za każdą poprawną odpowiedź: 10 pkt (liczy się najlepszy wynik).</p>' +
         (q ? '<p>Twój najlepszy wynik: <b>' + q.best + ' / ' + m.quiz.length + '</b></p>' : '') +
-        '<div class="btnrow"><button type="button" class="btn primary" data-act="start">' + (q ? '🔁 Rozwiąż ponownie' : '▶️ Rozpocznij quiz') + '</button></div>';
-      $('[data-act="start"]', box).onclick = run;
+        (sv ? '<div class="btnrow"><button type="button" class="btn primary" data-act="resume">⏯ Kontynuuj quiz (pytanie ' + (sv.idx + 1) + ' z ' + m.quiz.length + ')</button><button type="button" class="btn" data-act="start">🔁 Zacznij od początku</button></div>' :
+        '<div class="btnrow"><button type="button" class="btn primary" data-act="start">' + (q ? '🔁 Rozwiąż ponownie' : '▶️ Rozpocznij quiz') + '</button></div>');
+      $('[data-act="start"]', box).onclick = function () { run(false); };
+      var rb = $('[data-act="resume"]', box); if (rb) rb.onclick = function () { run(true); };
     }
-    function run() {
+    var qk = 'quiz-' + m.id, sv = S.inprog && S.inprog[qk];
+    function run(resume) {
       X.quiz(box, {
-        questions: m.quiz, mode: 'learn',
+        questions: m.quiz, mode: 'learn', saved: resume ? sv : null, save: inprogSaver(qk),
         onFinish: function (score, max, det) {
           var was = modComplete(m);
           withBadgeCheck(function () {
@@ -467,14 +487,19 @@
     main.innerHTML = '<h1>🎓 Test końcowy</h1><div class="card" id="finalBox"></div>';
     var box = $('#finalBox');
     var notDone = MODS.filter(function (m) { return !modComplete(m); });
+    var fsv = S.inprog && S.inprog.final;
     box.innerHTML = '<p><b>' + FINAL.length + ' pytań</b> sytuacyjnych, wielokrotnego wyboru i „wskaż błędy” ze wszystkich modułów. Po każdej odpowiedzi zobaczysz wyjaśnienie. Próg zaliczenia: <b>' + Math.round(PASS * 100) + '%</b> (' + Math.ceil(PASS * FINAL.length) + ' poprawnych odpowiedzi).</p>' +
       (notDone.length ? '<div class="box warn"><span class="lbl">Wskazówka</span>Nie ukończono jeszcze ' + notDone.length + ' modułów. Możesz podejść do testu teraz, ale łatwiej będzie po przejściu kursu.</div>' : '') +
       (S.final ? '<p>Najlepszy wynik: <b>' + S.final.best + ' / ' + FINAL.length + '</b></p>' : '') +
+      (fsv ? '<div class="box"><span class="lbl">⏸ Test w trakcie</span>Przerwano na pytaniu ' + (fsv.idx + 1) + ' z ' + FINAL.length + '.<div class="btnrow"><button type="button" class="btn primary" data-act="resume">⏯ Kontynuuj test</button></div></div>' : '') +
       '<div class="box"><span class="lbl">Ważne</span>Wynik testu nie jest gwarancją bezpieczeństwa – to sprawdzian zrozumienia mechanizmów. Certyfikat ma charakter wyłącznie edukacyjny.</div>' +
-      '<div class="btnrow"><button type="button" class="btn primary" data-act="go">▶️ Rozpocznij test</button></div>';
-    $('[data-act="go"]', box).onclick = function () {
+      '<div class="btnrow"><button type="button" class="btn primary" data-act="go">' + (fsv ? '🔁 Zacznij test od początku' : '▶️ Rozpocznij test') + '</button></div>';
+    var rb = $('[data-act="resume"]', box);
+    if (rb) rb.onclick = function () { runFinal(true); };
+    $('[data-act="go"]', box).onclick = function () { runFinal(false); };
+    function runFinal(resume) {
       X.quiz(box, {
-        questions: FINAL, mode: 'final',
+        questions: FINAL, mode: 'final', saved: resume ? fsv : null, save: inprogSaver('final'),
         onFinish: function (score, max, det) {
           var passed = score / max >= PASS;
           withBadgeCheck(function () {
@@ -635,7 +660,7 @@
         var o = JSON.parse(r.result);
         if (!o || o.app !== 'akademia-bezpieczenstwa-cyfrowego' || !o.progress || typeof o.progress !== 'object') throw new Error('zły plik');
         var p = o.progress, d = defaults();
-        ['visited', 'ex', 'quiz', 'task', 'checks'].forEach(function (k) { if (typeof p[k] !== 'object' || p[k] === null || Array.isArray(p[k])) p[k] = d[k]; });
+        ['visited', 'ex', 'quiz', 'task', 'checks', 'inprog'].forEach(function (k) { if (typeof p[k] !== 'object' || p[k] === null || Array.isArray(p[k])) p[k] = d[k]; });
         if (typeof p.name !== 'string') p.name = '';
         p.settings = S.settings;
         S = p; Object.keys(d).forEach(function (k) { if (S[k] === undefined) S[k] = d[k]; });

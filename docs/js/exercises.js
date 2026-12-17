@@ -40,12 +40,29 @@
     return 1;
   };
 
+  // ctx.saved – zapisany stan ćwiczenia w trakcie (wznawianie), ctx.save(stan|null) – zapis/usunięcie stanu
   X.render = function (root, ex, ctx) {
+    ctx = ctx || {};
     root.innerHTML = '';
     var f = R[ex.type];
     if (!f) { root.innerHTML = '<p>Nieznany typ ćwiczenia.</p>'; return; }
-    f(root, ex, ctx || {});
+    if (!ex.tool && ctx.prev && ctx.prev.done && !ctx.saved && !ctx.fresh) { doneCard(root, ex, ctx, f); return; }
+    f(root, ex, ctx);
   };
+  function doneCard(root, ex, ctx, f) {
+    var r = ctx.prev;
+    root.innerHTML = '<div class="ex">' + head(ex, ctx) +
+      '<div class="scorebox"><div class="big">✅ Ukończone</div><div>Twój najlepszy wynik: <b>' + r.best + ' / ' + r.max + ' pkt</b></div></div>' +
+      '<p class="muted center">Możesz zrobić ćwiczenie jeszcze raz (np. z rodziną) – liczy się najlepszy wynik, więc nie stracisz punktów.</p>' +
+      '<div class="btnrow" style="justify-content:center"><button type="button" class="btn" data-act="redo">🔁 Zrób ćwiczenie jeszcze raz</button></div></div>';
+    root.querySelector('[data-act="redo"]').onclick = function () {
+      root.innerHTML = '';
+      var c = {}; for (var k in ctx) c[k] = ctx[k];
+      c.fresh = true;
+      f(root, ex, c);
+    };
+  }
+  function keep(ctx, st) { if (ctx.save) ctx.save(st); }
 
   function head(ex, ctx) {
     var rec = ctx.prev;
@@ -78,16 +95,34 @@
       d.innerHTML = (nm ? '<span class="nm">' + nm + '</span>' : '') + l.text;
       return d;
     }
-    function start() {
+    var path = [], curNode = null;
+    function start(saved) {
+      path = [];
+      if (!saved) keep(ctx, null);
       wrap.innerHTML = head(ex, ctx) + (ex.scene ? '<div class="q-scene">' + ex.scene + '</div>' : '') + bar() +
         '<div class="transcript" aria-live="polite"></div><div class="choices"></div><div class="outcome"></div>';
       if (timer) clearInterval(timer);
       var ct = wrap.querySelector('.ct');
       if (ct) { var s = 0; timer = setInterval(function () { if (!document.body.contains(ct)) { clearInterval(timer); return; } s++; ct.textContent = ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }, 1000); }
       show(ex.start, true);
+      if (saved && saved.path) {
+        for (var k = 0; k < saved.path.length; k++) { if (!curNode || curNode.end || !curNode.choices[saved.path[k]]) break; pick(saved.path[k], true); }
+        wrap.querySelector('.transcript').insertAdjacentHTML('beforeend', '<div class="ln sys">⏸ Wznowiono w miejscu, w którym przerwano.</div>');
+      }
+    }
+    function pick(i, replay) {
+      var n = curNode, c = n.choices[i];
+      var ch = wrap.querySelector('.choices'), tr = wrap.querySelector('.transcript');
+      ch.innerHTML = '';
+      ch.onclick = null;
+      if (!c.silent) tr.appendChild(line({ who: 'me', text: c.say || c.text }));
+      path.push(i);
+      if (!replay && !ex.nodes[c.next].end) keep(ctx, { path: path.slice() });
+      show(c.next, replay);
     }
     function show(id, first) {
       var n = ex.nodes[id];
+      curNode = n;
       var tr = wrap.querySelector('.transcript');
       if (!n) { tr.appendChild(line({ who: 'narr', text: 'Błąd scenariusza: brak kroku ' + esc(id) })); return; }
       (n.lines || []).forEach(function (l) { tr.appendChild(line(l)); });
@@ -99,11 +134,7 @@
       ch.onclick = function (e) {
         var b = e.target.closest('button[data-i]');
         if (!b) return;
-        var c = n.choices[+b.getAttribute('data-i')];
-        ch.innerHTML = '';
-        ch.onclick = null;
-        if (!c.silent) tr.appendChild(line({ who: 'me', text: c.say || c.text }));
-        show(c.next);
+        pick(+b.getAttribute('data-i'));
       };
       if (!first) scrollTo(ch);
     }
@@ -120,12 +151,13 @@
         '<h4>✅ Właściwe postępowanie</h4>' + list(ex.right, 'oklist') + '</div>' +
         '<div class="btnrow"><button type="button" class="btn" data-act="again">🔁 Spróbuj jeszcze raz (inne decyzje)</button></div>';
       out.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
+      keep(ctx, null);
       var score = 20 + (kind === 'good' ? 10 : 0);
       done(ctx, score, 30, { ending: kind });
       focusEl(out.querySelector('.feedback'));
       scrollTo(out);
     }
-    start();
+    start(ctx.fresh ? null : ctx.saved);
   };
 
   /* ---------------- Karty decyzji ---------------- */
@@ -134,7 +166,12 @@
     wrap.className = 'ex ex-cards';
     root.appendChild(wrap);
     var idx, right, part;
-    function start() { idx = 0; right = 0; part = 0; item(); }
+    function start(saved) {
+      idx = 0; right = 0; part = 0;
+      if (saved && saved.idx > 0 && saved.idx <= ex.items.length) { idx = saved.idx; right = saved.right || 0; part = saved.part || 0; }
+      else keep(ctx, null);
+      if (idx >= ex.items.length) summary(); else item();
+    }
     function item() {
       var it = ex.items[idx];
       wrap.innerHTML = head(ex, ctx) + '<p class="counter">' + (ex.itemLabel || 'Scenariusz') + ' ' + (idx + 1) + ' z ' + ex.items.length + '</p>' +
@@ -160,6 +197,7 @@
         });
         var cls = o.ok === true ? 'ok' : (o.ok === 'partial' ? 'part' : 'bad');
         if (o.ok === true) right++; else if (o.ok === 'partial') part++;
+        keep(ctx, { idx: idx + 1, right: right, part: part });
         var title = o.ok === true ? '✅ Dobra decyzja' : (o.ok === 'partial' ? '⚠️ Częściowo dobrze' : '❌ To byłby błąd');
         var fb = wrap.querySelector('.fb');
         fb.innerHTML = '<div class="feedback ' + cls + '"><h4>' + title + '</h4>' + (o.fb ? '<p>' + o.fb + '</p>' : '') + '</div>' +
@@ -179,6 +217,7 @@
     function summary() {
       var score = 20 + right * 5 + part * 2;
       var max = X.maxPoints(ex);
+      keep(ctx, null);
       done(ctx, score, max);
       wrap.innerHTML = head(ex, ctx) + '<div class="scorebox"><div class="big">' + right + ' / ' + ex.items.length + '</div><div>trafnych decyzji' + (part ? ' (+ ' + part + ' częściowo)' : '') + ' · ' + score + ' pkt</div></div>' +
         (ex.summary ? '<div class="box rec"><span class="lbl">✅ Do zapamiętania</span>' + ex.summary + '</div>' : '') +
@@ -187,7 +226,7 @@
       focusEl(wrap.querySelector('.scorebox'));
       scrollTop(wrap);
     }
-    start();
+    start(ctx.fresh ? null : ctx.saved);
   };
 
   /* ---------------- Skrzynka odbiorcza ---------------- */
@@ -198,8 +237,10 @@
     wrap.className = 'ex ex-inbox';
     root.appendChild(wrap);
     var ans, cur;
-    function start() {
+    function start(saved) {
       ans = {}; cur = null;
+      if (saved && saved.ans) { for (var k in saved.ans) if (ex.messages[+k] && saved.ans[k]) ans[+k] = saved.ans[k]; }
+      else keep(ctx, null);
       wrap.innerHTML = head(ex, ctx) +
         '<p class="counter"><span class="cnt">0</span> z ' + ex.messages.length + ' ocenionych</p>' +
         '<div class="inbox"><ul class="inbox-list"></ul><div class="inbox-read"><div class="card flat">Wybierz wiadomość z listy, aby ją przeczytać i ocenić.</div></div></div><div class="inbox-sum"></div>';
@@ -249,7 +290,7 @@
       else if (real === 'suspicious' && v === 'fraud') { score = 3; cls = 'part'; title = '⚠️ Dobrze, że nie ufasz – choć ta wiadomość nie musi być oszustwem'; }
       else if (real === 'safe' && v === 'suspicious') { score = 2; cls = 'part'; title = '⚠️ Ostrożność nie zaszkodzi – ale ta wiadomość jest w porządku'; }
       else { score = 0; cls = 'bad'; title = (v === 'safe' ? '❌ Uwaga – to nie jest bezpieczna wiadomość' : '❌ Ta wiadomość jest prawdziwa'); }
-      if (!again) ans[i] = { v: v, score: score };
+      if (!again) { ans[i] = { v: v, score: score }; if (Object.keys(ans).length < ex.messages.length) keep(ctx, { ans: ans }); }
       Array.prototype.forEach.call(box.querySelectorAll('.verdicts button'), function (b) {
         b.disabled = true;
         var bv = b.getAttribute('data-v');
@@ -274,6 +315,7 @@
       var total = 0, exact = 0;
       Object.keys(ans).forEach(function (k) { total += ans[k].score; if (ans[k].score === 5) exact++; });
       var score = 20 + total;
+      keep(ctx, null);
       done(ctx, score, X.maxPoints(ex), { exact: exact });
       var s = wrap.querySelector('.inbox-sum');
       s.innerHTML = '<div class="scorebox"><div class="big">' + exact + ' / ' + ex.messages.length + '</div><div>wiadomości ocenionych dokładnie trafnie · ' + score + ' pkt</div></div>' +
@@ -282,7 +324,7 @@
       s.querySelector('[data-act="again"]').onclick = function () { start(); scrollTop(wrap); };
       if (silent !== true) { focusEl(s.querySelector('.scorebox')); scrollTo(s); }
     }
-    start();
+    start(ctx.fresh ? null : ctx.saved);
   };
 
   /* ---------------- Hotspoty: wskaż elementy ---------------- */
@@ -290,7 +332,7 @@
     var wrap = document.createElement('div');
     wrap.className = 'ex ex-hotspot';
     root.appendChild(wrap);
-    function start() {
+    function start(saved) {
       wrap.innerHTML = head(ex, ctx) + '<div class="hs-area">' + ex.html + '</div>' +
         '<p class="counter">Zaznaczono: <span class="cnt">0</span></p>' +
         '<div class="btnrow"><button type="button" class="btn primary" data-act="check">Sprawdź moje wskazania</button></div><div class="res"></div>';
@@ -309,10 +351,16 @@
         b.classList.toggle('marked', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         wrap.querySelector('.cnt').textContent = area.querySelectorAll('.hs.marked').length;
+        keep(ctx, { marked: Array.prototype.map.call(area.querySelectorAll('.hs.marked'), function (x) { return x.getAttribute('data-hs'); }) });
       };
       wrap.querySelector('[data-act="check"]').onclick = check;
+      if (saved && saved.marked) {
+        saved.marked.forEach(function (k) { var b = area.querySelector('.hs[data-hs="' + k + '"]'); if (b) { b.classList.add('marked'); b.setAttribute('aria-pressed', 'true'); } });
+        wrap.querySelector('.cnt').textContent = area.querySelectorAll('.hs.marked').length;
+      } else keep(ctx, null);
     }
     function check() {
+      keep(ctx, null);
       var area = wrap.querySelector('.hs-area');
       area.classList.add('checked');
       var hit = [], miss = [], falsePos = [], okNot = [];
@@ -344,7 +392,7 @@
       focusEl(res.querySelector('.scorebox'));
       scrollTo(res);
     }
-    start();
+    start(ctx.fresh ? null : ctx.saved);
   };
 
   /* ---------------- Kolejność kroków ---------------- */
@@ -353,9 +401,10 @@
     wrap.className = 'ex ex-order';
     root.appendChild(wrap);
     var cur;
-    function start() {
+    function start(saved) {
       var idxs = ex.items.map(function (_, i) { return i; });
-      do { cur = shuffle(idxs); } while (cur.join() === idxs.join() && idxs.length > 1);
+      if (saved && saved.cur && saved.cur.length === idxs.length && saved.cur.slice().sort(function (a, b) { return a - b; }).join() === idxs.join()) cur = saved.cur.slice();
+      else { do { cur = shuffle(idxs); } while (cur.join() === idxs.join() && idxs.length > 1); keep(ctx, null); }
       wrap.innerHTML = head(ex, ctx) + '<ol class="order-list"></ol><div class="btnrow"><button type="button" class="btn primary" data-act="check">Sprawdź kolejność</button></div><div class="res"></div>';
       draw();
       wrap.querySelector('[data-act="check"]').onclick = check;
@@ -373,6 +422,7 @@
         if (u) { p = +u.getAttribute('data-up'); q = p - 1; } else if (d) { p = +d.getAttribute('data-dn'); q = p + 1; } else return;
         if (q < 0 || q >= cur.length) return;
         var t = cur[p]; cur[p] = cur[q]; cur[q] = t;
+        keep(ctx, { cur: cur.slice() });
         draw();
         var btn = ol.querySelector(u ? '[data-up="' + q + '"]' : '[data-dn="' + q + '"]') || ol.querySelector('[data-up="' + q + '"]') || ol.querySelector('[data-dn="' + q + '"]');
         if (btn && !btn.disabled) btn.focus();
@@ -382,6 +432,7 @@
       var good = 0; cur.forEach(function (it, p) { if (it === p) good++; });
       var all = good === cur.length;
       var score = 20 + (all ? 10 : 0);
+      keep(ctx, null);
       done(ctx, score, 30, { good: good });
       draw(true);
       wrap.querySelector('[data-act="check"]').disabled = true;
@@ -394,7 +445,7 @@
       focusEl(res.querySelector('.feedback'));
       scrollTo(res);
     }
-    start();
+    start(ctx.fresh ? null : ctx.saved);
   };
 
   /* ---------------- Narzędzia ---------------- */
@@ -461,7 +512,12 @@
   X.quiz = function (root, opts) {
     var Q = opts.questions;
     var idx, res;
-    function start() { idx = 0; res = []; q(); }
+    function start(saved) {
+      idx = 0; res = [];
+      if (saved && saved.idx > 0 && saved.idx <= Q.length && saved.res && saved.res.length === saved.idx) { idx = saved.idx; res = saved.res; }
+      else if (opts.save) opts.save(null);
+      if (idx >= Q.length) finish(); else q();
+    }
     function q() {
       var it = Q[idx];
       var multi = it.type === 'multi';
@@ -508,6 +564,7 @@
       var ok = sel.slice().sort().join(',') === corr;
       if (opts.mode === 'group') ok = null;
       res.push({ ok: !!ok, mod: it.mod });
+      if (opts.save) opts.save({ idx: idx + 1, res: res });
       Array.prototype.forEach.call(ch.querySelectorAll('button'), function (b, j) {
         b.disabled = true;
         var isC = it.correct.indexOf(j) >= 0;
@@ -529,6 +586,7 @@
       scrollTo(fb);
     }
     function finish() {
+      if (opts.save) opts.save(null);
       var score = res.filter(function (r) { return r.ok; }).length;
       var byMod = {};
       res.forEach(function (r) { if (!r.mod) return; byMod[r.mod] = byMod[r.mod] || [0, 0]; byMod[r.mod][1]++; if (r.ok) byMod[r.mod][0]++; });
@@ -538,7 +596,7 @@
         root.querySelector('[data-act="again"]').onclick = start;
       }
     }
-    start();
+    start(opts.saved);
     return { restart: start };
   };
 })();
