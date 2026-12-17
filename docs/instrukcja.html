@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Akademia Bezpieczeństwa Cyfrowego – instrukcja publikacji, aktualizacji i kopii zapasowej</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.55; color: #111827; max-width: 820px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 26px; margin: 0 0 6px; } h2 { font-size: 21px; margin-top: 34px; border-bottom: 3px solid #38bdf8; padding-bottom: 4px; page-break-after: avoid; }
+  h3 { font-size: 17px; margin-top: 22px; page-break-after: avoid; }
+  .lead { font-size: 17px; color: #374151; }
+  .box { border-radius: 10px; padding: 12px 16px; margin: 14px 0; border: 1px solid #d1d5db; background: #f9fafb; page-break-inside: avoid; }
+  .ok { background: #ecfdf5; border-color: #10b981; } .warn { background: #fffbeb; border-color: #f59e0b; } .info { background: #eff6ff; border-color: #3b82f6; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 10px 12px 10px 54px; margin: 8px 0; border: 1px solid #e5e7eb; border-radius: 10px; page-break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: #0b1220; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  b.btn { display: inline-block; background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 6px; padding: 0 6px; font-weight: 700; }
+  code, .url { font-family: Consolas, Menlo, monospace; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; } th, td { border: 1px solid #d1d5db; padding: 7px 9px; text-align: left; vertical-align: top; } th { background: #f3f4f6; }
+  .toc a { color: #0369a1; } .muted { color: #6b7280; font-size: 13px; }
+  .cover { border: 2px solid #0b1220; border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; }
+  @media print { body { padding: 0; } a { color: inherit; text-decoration: none; } h2 { page-break-before: auto; } }
+</style>
+</head>
+<body>
+<div class="cover">
+  <h1>🛡️ Akademia Bezpieczeństwa Cyfrowego</h1>
+  <p class="lead">Instrukcja dla właściciela kursu: jak opublikować platformę w internecie, wysłać link rodzinie, aktualizować ją i robić kopie zapasowe.</p>
+  <p class="muted">Nie potrzebujesz żadnej wiedzy technicznej ani instalowania programów. Wystarczy przeglądarka internetowa i adres e-mail (tylko dla Ciebie – uczestnicy kursu nie zakładają żadnych kont). Instrukcja aktualna na dzień: 17 grudnia 2026 r. Wygląd stron Cloudflare i Netlify może się z czasem nieco zmienić – nazwy przycisków zwykle pozostają podobne.</p>
+</div>
+
+<div class="toc box">
+  <b>Spis treści</b>
+  <ol>
+    <li><a href="#co">Co otrzymujesz</a></li>
+    <li><a href="#cf">Publikacja na Cloudflare Pages (zalecane)</a></li>
+    <li><a href="#nf">Publikacja na Netlify (alternatywa)</a></li>
+    <li><a href="#link">Wysłanie linku rodzinie</a></li>
+    <li><a href="#telefon">Dodanie kursu do ekranu głównego telefonu</a></li>
+    <li><a href="#aktualizacja">Aktualizacja platformy</a></li>
+    <li><a href="#kopia">Kopie zapasowe</a></li>
+    <li><a href="#postep">Gdzie zapisuje się postęp uczestników</a></li>
+    <li><a href="#trener">Prowadzenie zajęć przez wideorozmowę (panel trenera)</a></li>
+    <li><a href="#sprawdz">Sprawdzenie po publikacji (5 minut)</a></li>
+    <li><a href="#problemy">Najczęstsze problemy</a></li>
+  </ol>
+</div>
+
+<h2 id="co">1. Co otrzymujesz</h2>
+<table>
+  <tr><th>Plik</th><th>Do czego służy</th></tr>
+  <tr><td><b>akademia-strona.zip</b></td><td>Cała platforma kursu. Ten plik wgrywasz na Cloudflare Pages lub Netlify. <b>Nie zmieniaj jego zawartości.</b></td></tr>
+  <tr><td><b>INSTRUKCJA-PUBLIKACJI.pdf</b></td><td>Ten dokument.</td></tr>
+</table>
+<div class="box info"><b>Czy potrzebny jest serwer, baza danych lub płatna usługa?</b> Nie. Platforma to tzw. strona statyczna: wszystkie ćwiczenia, quizy i zapisywanie postępów działają w przeglądarce uczestnika. Potrzebny jest tylko darmowy hosting stron statycznych (Cloudflare Pages lub Netlify), który zapewnia bezpieczny adres <b>https://</b>. Platforma nie wysyła żadnych danych uczestników, nie ma reklam ani statystyk odwiedzin.</div>
+
+<h2 id="cf">2. Publikacja na Cloudflare Pages (zalecane)</h2>
+<p>Cloudflare Pages jest bezpłatne, szybkie w Polsce i nie ma limitu odwiedzin. Twój kurs dostanie adres w postaci <span class="url">https://nazwa-ktora-wybierzesz.pages.dev</span>.</p>
+
+<h3>Krok A – załóż darmowe konto (jednorazowo)</h3>
+<ol class="steps">
+  <li>Otwórz w przeglądarce komputera stronę <span class="url">https://dash.cloudflare.com/sign-up</span>.</li>
+  <li>Wpisz swój adres e-mail i wymyśl hasło (najlepiej długie, np. kilka słów). Kliknij <b class="btn">Sign up</b> (Zarejestruj się).</li>
+  <li>Otwórz skrzynkę e-mail, znajdź wiadomość od Cloudflare i kliknij link potwierdzający adres e-mail.</li>
+  <li>Jeśli Cloudflare zapyta, co chcesz zrobić lub zaproponuje dodanie domeny – możesz to pominąć. Domena nie jest potrzebna.</li>
+</ol>
+
+<h3>Krok B – opublikuj kurs</h3>
+<ol class="steps">
+  <li>Zaloguj się na <span class="url">https://dash.cloudflare.com</span>.</li>
+  <li>W menu po lewej stronie kliknij <b class="btn">Compute</b> lub <b class="btn">Workers &amp; Pages</b> (nazwa zależy od wersji panelu; jeśli menu jest zwinięte, kliknij ikonę ☰).</li>
+  <li>Kliknij niebieski przycisk <b class="btn">Create application</b> (Utwórz aplikację).</li>
+  <li>Wybierz zakładkę <b class="btn">Pages</b>. Jeśli jej nie widzisz, przewiń na dół i kliknij link <b class="btn">Looking to deploy Pages? Get started</b>.</li>
+  <li>Przy opcji <b>„Drag and drop your files”</b> (przeciągnij i upuść pliki) kliknij <b class="btn">Get started</b> / <b class="btn">Upload assets</b>.</li>
+  <li>W polu <b>Project name</b> wpisz nazwę kursu, np. <code>akademia-kowalskich</code> (małe litery, bez polskich znaków i spacji; myślnik jest dozwolony). Ta nazwa będzie częścią adresu. Kliknij <b class="btn">Create project</b>.</li>
+  <li>Przeciągnij plik <b>akademia-strona.zip</b> na pole z napisem „Drag and drop your files here” albo kliknij <b class="btn">select from computer</b> i wskaż plik ZIP. <b>Nie rozpakowuj go</b> – Cloudflare przyjmuje plik ZIP.</li>
+  <li>Poczekaj, aż pojawi się lista wgranych plików (ok. 25 plików), i kliknij <b class="btn">Deploy site</b> (Opublikuj).</li>
+  <li>Po kilkunastu sekundach zobaczysz komunikat „Success” i adres w postaci <span class="url">https://akademia-kowalskich.pages.dev</span>. Kliknij go – powinna otworzyć się strona główna kursu.</li>
+</ol>
+<div class="box warn">Pierwsze otwarcie nowego adresu czasem trwa 1–2 minuty dłużej (adres „rozchodzi się” po internecie). Jeśli zobaczysz błąd, odczekaj chwilę i odśwież stronę.</div>
+<div class="box ok"><b>Gotowe.</b> Ten adres jest Twoim jedynym linkiem do kursu. Zapisz go w notatkach.</div>
+
+<h2 id="nf">3. Publikacja na Netlify (alternatywa)</h2>
+<p>Jeśli wolisz Netlify, wykonaj poniższe kroki zamiast rozdziału 2. Adres kursu będzie miał postać <span class="url">https://nazwa.netlify.app</span>.</p>
+<ol class="steps">
+  <li><b>Rozpakuj</b> plik <b>akademia-strona.zip</b>: na Windows kliknij go prawym przyciskiem myszy → <b class="btn">Wyodrębnij wszystkie…</b> → <b class="btn">Wyodrębnij</b>. Na Macu kliknij plik dwukrotnie. Powstanie folder <b>akademia-strona</b> – w środku musi być plik <b>index.html</b>.</li>
+  <li>Załóż darmowe konto na <span class="url">https://app.netlify.com/signup</span> (np. przyciskiem <b class="btn">Sign up with email</b>) i potwierdź e-mail.</li>
+  <li>Po zalogowaniu otwórz <span class="url">https://app.netlify.com/drop</span>.</li>
+  <li>Przeciągnij <b>cały folder</b> <b>akademia-strona</b> (ten, w którym jest index.html) na pole z napisem „Drag and drop your site output folder here”.</li>
+  <li>Po chwili pojawi się adres strony (np. <span class="url">https://wesoly-kot-123abc.netlify.app</span>). Aby zmienić go na czytelny: <b class="btn">Site configuration</b> → <b class="btn">Change site name</b> → wpisz np. <code>akademia-kowalskich</code> → <b class="btn">Save</b>.</li>
+</ol>
+<div class="box warn"><b>Ważne:</b> jeśli wgrasz stronę na Netlify Drop <b>bez zalogowania</b>, zostanie ona usunięta po około godzinie. Zawsze najpierw załóż konto i się zaloguj.</div>
+
+<h2 id="link">4. Wysłanie linku rodzinie</h2>
+<ol class="steps">
+  <li>Skopiuj adres kursu (np. <span class="url">https://akademia-kowalskich.pages.dev</span>).</li>
+  <li>Wyślij go rodzinie SMS-em, e-mailem lub w komunikatorze. Przykładowa wiadomość:<br><i>„Cześć! Przygotowałem dla nas kurs bezpieczeństwa w internecie. Otwórz link: https://akademia-kowalskich.pages.dev – nie trzeba się rejestrować ani nic instalować. Postęp zapisuje się na Twoim telefonie. Pogadamy o nim w niedzielę!”</i></li>
+  <li>Najlepiej <b>dodatkowo zadzwoń</b> i powiedz, że link jest od Ciebie. Kurs uczy, żeby nie klikać linków bez sprawdzenia – to dobra okazja, by pokazać tę zasadę w praktyce 🙂</li>
+</ol>
+<div class="box info">Uczestnicy <b>nie podają żadnych danych</b>, nie zakładają kont i nie muszą niczego instalować. Kurs działa na iPhonie, iPadzie, telefonach z Androidem, komputerach z Windows i macOS – w przeglądarkach Safari, Chrome, Edge i Firefox.</div>
+
+<h2 id="telefon">5. Dodanie kursu do ekranu głównego telefonu</h2>
+<p>Dzięki temu kurs otwiera się jak zwykła aplikacja (ikona z tarczą) i działa także bez internetu. Instrukcja jest również w samym kursie: <b>Więcej</b> (na komputerze: <b>Ustawienia</b>) → <b>Aplikacja na telefonie</b>.</p>
+<table>
+  <tr><th>Urządzenie</th><th>Co zrobić</th></tr>
+  <tr><td>iPhone / iPad (Safari)</td><td>Otwórz link w <b>Safari</b> → stuknij przycisk <b>Udostępnij</b> (kwadrat ze strzałką ↑) → przewiń i wybierz <b>Do ekranu początkowego</b> → <b>Dodaj</b>.</td></tr>
+  <tr><td>Android (Chrome)</td><td>Otwórz link w Chrome → stuknij <b>⋮</b> (trzy kropki w prawym górnym rogu) → <b>Dodaj do ekranu głównego</b> lub <b>Zainstaluj aplikację</b> → <b>Zainstaluj/Dodaj</b>.</td></tr>
+  <tr><td>Komputer (Chrome / Edge)</td><td>W pasku adresu kliknij ikonę instalacji (monitor ze strzałką) lub menu <b>⋮ / …</b> → <b>Zainstaluj Akademia…</b> / <b>Aplikacje → Zainstaluj tę witrynę jako aplikację</b>.</td></tr>
+  <tr><td>Firefox, Safari na Macu</td><td>Wystarczy dodać zakładkę (Firefox na komputerze nie instaluje aplikacji internetowych). Safari na macOS: menu <b>Plik → Dodaj do Docka</b>.</td></tr>
+</table>
+
+<h2 id="aktualizacja">6. Aktualizacja platformy</h2>
+<p>Gdy otrzymasz nową wersję kursu (nowy plik <b>akademia-strona.zip</b>), opublikuj ją pod <b>tym samym adresem</b>. Uczestnicy nie muszą nic robić – przy następnym otwarciu kursu z internetem zobaczą nową wersję, a ich postęp zostanie zachowany.</p>
+<h3>Cloudflare Pages</h3>
+<ol class="steps">
+  <li>Zaloguj się na <span class="url">https://dash.cloudflare.com</span> → <b class="btn">Workers &amp; Pages</b> (lub <b class="btn">Compute</b>).</li>
+  <li>Kliknij nazwę swojego projektu (np. <b>akademia-kowalskich</b>).</li>
+  <li>Kliknij <b class="btn">Create deployment</b> / <b class="btn">Create new deployment</b> (prawy górny róg zakładki <b>Deployments</b>).</li>
+  <li>Wybierz środowisko <b>Production</b> (produkcja), przeciągnij nowy plik <b>akademia-strona.zip</b> i kliknij <b class="btn">Save and Deploy</b>.</li>
+  <li>Otwórz adres kursu i sprawdź numer wersji: <b>Więcej</b> (na komputerze: <b>Ustawienia</b>) → <b>O platformie</b>.</li>
+</ol>
+<h3>Netlify</h3>
+<ol class="steps">
+  <li>Rozpakuj nowy ZIP (jak w rozdziale 3).</li>
+  <li>Zaloguj się na <span class="url">https://app.netlify.com</span> → kliknij swoją stronę → zakładka <b class="btn">Deploys</b>.</li>
+  <li>Przeciągnij nowy folder na pole „Need to update your site? Drag and drop your site output folder here”.</li>
+</ol>
+<div class="box info"><b>Cofnięcie zmian:</b> obie usługi pamiętają poprzednie wersje. W Cloudflare: zakładka <b>Deployments</b> → przy starszej wersji <b>⋯</b> → <b>Rollback to this deployment</b>. W Netlify: <b>Deploys</b> → kliknij starszą wersję → <b>Publish deploy</b>.</div>
+
+<h2 id="kopia">7. Kopie zapasowe</h2>
+<h3>Kopia platformy (Twoja)</h3>
+<ul>
+  <li>Zachowaj każdy otrzymany plik <b>akademia-strona.zip</b> w bezpiecznym miejscu – np. na dysku w chmurze (Google Drive, OneDrive, iCloud) i na pendrivie. Dopisz do nazwy datę, np. <code>akademia-strona-2026-12-17.zip</code>.</li>
+  <li>Ten plik to <b>kompletna kopia</b> kursu. W razie problemów z kontem możesz go w 5 minut opublikować ponownie (rozdział 2 lub 3).</li>
+  <li>Zapisz w notatkach: adres kursu, nazwę usługi (Cloudflare/Netlify) i e-mail konta. Hasło przechowuj w menedżerze haseł.</li>
+</ul>
+<h3>Kopia postępów uczestnika</h3>
+<p>Każdy uczestnik może sam zapisać kopię swoich wyników: <b>Więcej</b> (na komputerze: <b>Ustawienia</b>) → <b>Zapisz kopię postępu</b>. Powstanie mały plik <code>.json</code>. Aby przenieść postęp na inne urządzenie lub odtworzyć go: <b>Ustawienia → Wczytaj kopię postępu</b> i wybierz ten plik. Plik zawiera tylko wyniki kursu (i ewentualnie imię wpisane na certyfikacie).</p>
+
+<h2 id="postep">8. Gdzie zapisuje się postęp uczestników</h2>
+<ul>
+  <li>Postęp (punkty, odznaki, wyniki) zapisuje się <b>na urządzeniu i w przeglądarce uczestnika</b> (tzw. pamięć lokalna). Nie trafia do Ciebie ani na żaden serwer.</li>
+  <li>Postęp <b>nie synchronizuje się</b> między urządzeniami: telefon i komputer mają osobne wyniki. Do przeniesienia służy kopia postępu (rozdział 7).</li>
+  <li>Wyczyszczenie danych przeglądarki lub tryb prywatny/incognito usuwa postęp.</li>
+  <li>Na iPhonie Safari może usunąć dane strony, która nie była otwierana przez kilka tygodni. Kurs dodany do ekranu głównego jest chroniony lepiej – dlatego warto go dodać (rozdział 5) i od czasu do czasu zapisać kopię postępu.</li>
+</ul>
+<div class="box info"><b>Czy można mieć wspólną tablicę wyników całej rodziny?</b> Wymagałoby to serwera i kont uczestników, czego świadomie unikamy (prywatność, prostota). Najprostsze rozwiązanie: uczestnicy pokazują swój ekran <b>Osiągnięcia</b> lub certyfikat podczas wideorozmowy albo wysyłają jego zrzut ekranu.</div>
+
+<h2 id="trener">9. Prowadzenie zajęć przez wideorozmowę (panel trenera)</h2>
+<ol class="steps">
+  <li>Otwórz kurs na komputerze i w menu kliknij <b class="btn">Trener</b>.</li>
+  <li>Włącz <b>Tryb prezentacji</b> (większe litery – lepiej widoczne podczas udostępniania ekranu) i, jeśli chcesz, <b>Pokazuj prawidłowe odpowiedzi</b> (przy odpowiedziach pojawią się znaczniki ✔ – tylko na Twoim ekranie).</li>
+  <li>W rozmowie wideo (np. WhatsApp, Messenger, Google Meet, Teams, Zoom) wybierz <b>Udostępnij ekran</b> i pokaż okno przeglądarki z kursem.</li>
+  <li>Przy każdym module znajdziesz: podsumowanie, najważniejsze punkty, <b>Pytania do rodziny</b>, wskazówki prowadzenia i przyciski otwierające poszczególne kroki lekcji oraz ćwiczenia.</li>
+  <li><b>Wspólny test wiedzy</b>: przycisk w panelu trenera. Pokazujesz pytanie, każdy mówi swoją odpowiedź, potem klikasz „Pokaż odpowiedź”. Wyniki wspólnego testu nie zapisują się w postępie.</li>
+  <li>Po zajęciach wyłącz tryb trenera (przycisk <b>Wyłącz</b> na pasku u góry), żeby na Twoim urządzeniu znów nie było widać odpowiedzi.</li>
+</ol>
+
+<h2 id="sprawdz">10. Sprawdzenie po publikacji (5 minut)</h2>
+<p>Platforma została przetestowana automatycznie (Chrome/Chromium na komputerze i w emulacji iPhone’a i Androida). Mimo to po publikacji warto raz sprawdzić ją na prawdziwych urządzeniach rodziny:</p>
+<ol class="steps">
+  <li>Otwórz link na iPhonie (Safari) i na telefonie z Androidem (Chrome).</li>
+  <li>Wejdź w Moduł 1 → krok „Symulacja” i wykonaj jedno ćwiczenie. Sprawdź, czy na stronie głównej przybyło punktów.</li>
+  <li>Zamknij przeglądarkę, otwórz kurs ponownie – punkty powinny zostać.</li>
+  <li>Dodaj kurs do ekranu głównego (rozdział 5) i otwórz go z ikony.</li>
+  <li>Na komputerze otwórz link w Edge lub Firefoksie i przejdź do „Pomoc” – powinien pojawić się przewodnik „Co się stało?”.</li>
+</ol>
+
+<h2 id="problemy">11. Najczęstsze problemy</h2>
+<table>
+  <tr><th>Problem</th><th>Rozwiązanie</th></tr>
+  <tr><td>Po publikacji widać „404” lub pustą stronę.</td><td>Sprawdź, czy wgrałeś plik <b>akademia-strona.zip</b> (Cloudflare) lub folder, w którym <b>bezpośrednio</b> jest index.html (Netlify). Jeśli w Netlify wgrałeś folder zawierający kolejny folder – wgraj ten wewnętrzny.</td></tr>
+  <tr><td>Po aktualizacji ktoś nadal widzi starą wersję.</td><td>Niech zamknie kurs i otworzy go ponownie przy włączonym internecie (czasem dwa razy). Na komputerze można też nacisnąć Ctrl+F5 (Mac: Cmd+Shift+R).</td></tr>
+  <tr><td>Uczestnikowi „zniknął” postęp.</td><td>Najczęściej otworzył kurs w innej przeglądarce, w trybie prywatnym lub wyczyścił dane przeglądarki. Jeśli ma kopię postępu – wczytaj ją w Ustawieniach.</td></tr>
+  <tr><td>Na iPhonie nie ma opcji „Do ekranu początkowego”.</td><td>Link musi być otwarty w <b>Safari</b> (nie w podglądzie wewnątrz Messengera/Facebooka). Stuknij „Otwórz w Safari”, a potem Udostępnij → Do ekranu początkowego.</td></tr>
+  <tr><td>Chcę zmienić adres kursu.</td><td>Najprościej utworzyć nowy projekt z nową nazwą (rozdział 2) i wysłać rodzinie nowy link. Postęp uczestników jest przypisany do adresu – na nowym adresie zaczną od zera (mogą przenieść postęp kopią z rozdziału 7).</td></tr>
+  <tr><td>Chcę własną domenę (np. akademia-kowalskich.pl).</td><td>To opcjonalne i płatne (zakup domeny). W Cloudflare: projekt → <b>Custom domains</b> → <b>Set up a custom domain</b> i postępuj zgodnie z instrukcją na ekranie.</td></tr>
+  <tr><td>Numer telefonu lub adres instytucji w kursie się zmienił.</td><td>Daty weryfikacji są podane w kursie (zakładka „Źródła”). Zgłoś zmianę autorowi platformy – po poprawce otrzymasz nowy ZIP i zaktualizujesz kurs jak w rozdziale 6.</td></tr>
+</table>
+<p class="muted">Akademia Bezpieczeństwa Cyfrowego – materiał edukacyjny. Certyfikat ma charakter wyłącznie edukacyjny i nie jest gwarancją bezpieczeństwa.</p>
+</body>
+</html>

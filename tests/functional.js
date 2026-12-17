@@ -1,0 +1,220 @@
+// Pełny test funkcjonalny: przechodzi cały kurs jak uczestnik (Chromium + emulacja telefonu).
+const { chromium, devices } = require('playwright');
+const BASE = process.env.BASE || 'http://localhost:8765/';
+const MOBILE = process.env.MOBILE === '1';
+async function hc(host, sel) { const el = await host.waitForSelector(sel, { timeout: 5000 }); await el.click(); }
+let fails = 0, branchPaths = 0; const ok = (c, m) => { if (!c) { fails++; console.log('  ✗ FAIL:', m); } else if (process.env.V) console.log('  ✓', m); };
+
+async function solveBranch(p, host, ex, strategy) {
+  // strategy: 'best' | 'worst' | 'random'
+  for (let guard = 0; guard < 60; guard++) {
+    const out = await host.$('.outcome .feedback');
+    if (out) break;
+    const btns = await host.$$('.choices button[data-i]');
+    if (!btns.length) { await p.waitForTimeout(30); continue; }
+    let pick = 0;
+    const node = await host.evaluate((h, n) => n, null);
+    if (strategy === 'best') {
+      const idx = await host.$$eval('.choices button[data-i]', bs => bs.findIndex(b => b.querySelector('.ans')));
+      pick = idx >= 0 ? idx : 0;
+    } else if (strategy === 'worst') pick = btns.length - 1;
+    else pick = Math.floor(Math.random() * btns.length);
+    await btns[pick].click();
+  }
+  return await host.$eval('.outcome .outcome-kind', e => e.textContent).catch(() => null);
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext(MOBILE ? { ...devices['iPhone 13'], reducedMotion: 'reduce' } : { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); });
+  p.on('dialog', d => d.accept());
+  await p.goto(BASE);
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
+  // Tryb odpowiedzi trenera – pozwala testowi znaleźć poprawne odpowiedzi (.ans)
+  await p.evaluate(() => document.body.classList.add('show-answers'));
+  const mods = await p.evaluate(() => ABCDATA.modules.sort((a, b) => a.num - b.num).map(m => ({ id: m.id, ex: m.exercises.map(e => ({ id: e.id, type: e.type, tool: e.tool, n: (e.items || e.messages || []).length, nodes: e.nodes ? Object.keys(e.nodes).length : 0, max: ABCX.maxPoints(e) })), quiz: m.quiz.map(q => ({ multi: q.type === 'multi', correct: q.correct })) })));
+  console.log('Moduły:', mods.length, MOBILE ? '(iPhone 13)' : '(desktop)');
+
+  for (const m of mods) {
+    console.log(' moduł', m.id);
+    for (let s = 1; s <= 9; s++) { await p.goto(BASE + '#/modul/' + m.id + '/' + s); await p.waitForTimeout(20); }
+    await p.goto(BASE + '#/modul/' + m.id + '/5');
+    await p.waitForSelector('[data-ex="0"] .ex');
+    for (let i = 0; i < m.ex.length; i++) {
+      const e = m.ex[i];
+      const host = await p.$('[data-ex="' + i + '"]');
+      const tag = m.id + '/' + e.id;
+      if (e.type === 'branch') {
+        // WSZYSTKIE ścieżki rozmowy (z danych), ścieżka „best” na końcu – sprawdzamy, że zakończenie zgadza się z danymi
+        const paths = await p.evaluate(([mid, eid]) => {
+          const ex = ABCDATA.modules.find(x => x.id === mid).exercises.find(x => x.id === eid), N = ex.nodes, out = [];
+          (function dfs(id, acc, d) { const n = N[id]; if (d > 30) return; if (n.end) { out.push({ picks: acc, end: n.end }); return; } n.choices.forEach((c, i) => dfs(c.next, acc.concat(i), d + 1)); })(ex.start, [], 0);
+          let id = ex.start; const best = []; while (!N[id].end) { const i = N[id].choices.findIndex(c => c.best); best.push(i); id = N[id].choices[i].next; }
+          out.push({ picks: best, end: N[id].end });
+          return out;
+        }, [m.id, e.id]);
+        const label = { good: 'Bezpieczne', bad: 'Niebezpieczne', mixed: 'Połowiczny' };
+        let okPaths = 0;
+        for (const path of paths) {
+          const again = await host.$('[data-act="again"]'); if (again) await again.click();
+          for (const i of path.picks) await hc(host, '.choices button[data-i="' + i + '"]');
+          const k = await host.$eval('.outcome .outcome-kind', x => x.textContent).catch(() => '');
+          if (k.includes(label[path.end])) okPaths++; else ok(false, tag + ' ścieżka ' + path.picks.join('-') + ' oczekiwano ' + path.end + ', jest ' + k);
+        }
+        ok(okPaths === paths.length, tag + ' przetestowano ścieżek: ' + okPaths + '/' + paths.length);
+        branchPaths += okPaths;
+      } else if (e.type === 'cards') {
+        for (let k = 0; k < e.n; k++) {
+          await hc(host, '.choices button:has(.ans)');
+          ok(await host.$('.fb .feedback.ok'), tag + ' karta ' + k + ' feedback ok');
+          await hc(host, '[data-act="next"]');
+        }
+        const sc = await host.$eval('.scorebox .big', x => x.textContent);
+        ok(sc.startsWith(e.n + ' /'), tag + ' wynik kart ' + sc);
+      } else if (e.type === 'inbox') {
+        for (let k = 0; k < e.n; k++) {
+          await hc(host, '.inbox-list button[data-i="' + k + '"]');
+          await hc(host, '.verdicts button:has(.ans)');
+          ok(await host.$('.inbox-read .feedback.ok'), tag + ' wiadomość ' + k);
+          const back = await host.$('[data-act="back"]'); if (back && k < e.n - 1) await back.click();
+        }
+        const sc = await host.$eval('.inbox-sum .big', x => x.textContent);
+        ok(sc.startsWith(e.n + ' /'), tag + ' wynik skrzynki ' + sc);
+      } else if (e.type === 'hotspot') {
+        const risky = await host.$$('.hs[data-risky="1"]');
+        for (const r of risky) await r.click();
+        await hc(host, '[data-act="check"]');
+        const sc = await host.$eval('.res .scorebox', x => x.textContent);
+        ok(/30 pkt/.test(sc), tag + ' hotspot ' + sc);
+      } else if (e.type === 'order') {
+        // sortowanie bąbelkowe przyciskami ▼
+        const n = e.n;
+        const want = await p.evaluate(([mid, eid]) => ABCDATA.modules.find(x => x.id === mid).exercises.find(x => x.id === eid).items, [m.id, e.id]);
+        for (let pass = 0; pass < n; pass++) {
+          for (let j = 0; j < n - 1; j++) {
+            const txt = await host.$$eval('.order-list .tx', els => els.map(x => x.innerHTML));
+            if (want.indexOf(txt[j]) > want.indexOf(txt[j + 1])) await hc(host, '[data-dn="' + j + '"]');
+          }
+        }
+        await hc(host, '[data-act="check"]');
+        ok(await host.$('.res .feedback.ok'), tag + ' kolejność idealna');
+      } else if (e.type === 'tool' && e.tool === 'incident') {
+        const ids = await host.$$eval('.sos-grid [data-id]', bs => bs.map(x => x.getAttribute('data-id')));
+        ok(ids.length >= 9, tag + ' sytuacji: ' + ids.length);
+        for (const id of ids) { await hc(host, '[data-id="' + id + '"]'); ok(await host.$('.steps li'), tag + ' instrukcja ' + id); await hc(host, '[data-act="back"]'); }
+      } else if (e.type === 'tool') {
+        const a = await host.$eval('.pw', x => x.textContent); await hc(host, '[data-act="gen"]');
+        ok(a.length > 3, tag + ' generator: ' + a);
+      }
+    }
+    // Quiz – najpierw źle (sprawdzenie oceniania), potem dobrze
+    await p.goto(BASE + '#/modul/' + m.id + '/8');
+    for (const mode of ['wrong', 'right']) {
+      await p.click('#quizBox [data-act="start"], #quizBox [data-act="again"]');
+      for (const q of m.quiz) {
+        if (mode === 'right') { for (const c of q.correct) await p.click('#quizBox .choices button[data-i="' + c + '"]'); }
+        else { const w = [0, 1, 2, 3].find(i => !q.correct.includes(i)); await p.click('#quizBox .choices button[data-i="' + (w === undefined ? 0 : w) + '"]'); }
+        if (q.multi) await p.click('#quizBox [data-act="check"]');
+        ok(await p.$('#quizBox .feedback.' + (mode === 'right' ? 'ok' : 'bad')), m.id + ' quiz ocena ' + mode);
+        await p.click('#quizBox [data-act="next"]');
+      }
+      const sc = await p.$eval('#quizBox .scorebox .big', x => x.textContent);
+      ok(sc === (mode === 'right' ? m.quiz.length : 0) + ' / ' + m.quiz.length, m.id + ' quiz wynik ' + mode + ' ' + sc);
+    }
+    // Zadanie praktyczne
+    await p.goto(BASE + '#/modul/' + m.id + '/9');
+    const ck = await p.$('[data-ck]'); if (ck) await ck.check();
+    await p.click('[data-act="task"]');
+    ok(await p.$('#taskBox.ok'), m.id + ' zadanie oznaczone');
+    const st = await p.evaluate(id => ABCAPP.modComplete(id), m.id);
+    ok(st, m.id + ' moduł ukończony');
+  }
+
+  // Po przejściu wszystkich modułów
+  let info = await p.evaluate(() => ({ pts: ABCAPP.points(), max: ABCAPP.maxPoints(), lvl: ABCAPP.level().name, badges: ABCAPP.badges().filter(b => b.got).length, all: ABCAPP.badges().length }));
+  console.log('Po modułach:', JSON.stringify(info));
+  // Test końcowy: najpierw nieudany, potem zaliczony
+  const fin = await p.evaluate(() => ABCDATA.finalTest.map(q => ({ multi: q.type === 'multi', correct: q.correct, n: q.options.length })));
+  for (const mode of ['wrong', 'right']) {
+    await p.goto(BASE + '#/'); await p.goto(BASE + '#/test'); await p.click('[data-act="go"]');
+    for (const q of fin) {
+      if (mode === 'right') { for (const c of q.correct) await p.click('#finalBox .choices button[data-i="' + c + '"]'); }
+      else { const w = [...Array(q.n).keys()].find(i => !q.correct.includes(i)); await p.click('#finalBox .choices button[data-i="' + (w === undefined ? 0 : w) + '"]'); }
+      if (q.multi) await p.click('#finalBox [data-act="check"]');
+      await p.click('#finalBox [data-act="next"]');
+    }
+    const txt = await p.$eval('#finalBox', x => x.innerText);
+    if (mode === 'wrong') ok(/Obszary do powtórki/i.test(txt) && /nie udało/i.test(txt), 'test końcowy niezaliczony + obszary do powtórki');
+    else ok(/zaliczony/i.test(txt) && await p.$('a[href="#/certyfikat"]'), 'test końcowy zaliczony + certyfikat');
+  }
+  await p.goto(BASE + '#/certyfikat');
+  await p.fill('#certName', 'Jan Testowy');
+  await p.waitForTimeout(50);
+  ok(await p.$eval('#cert', x => x.innerText.includes('Jan Testowy')), 'certyfikat z imieniem');
+  info = await p.evaluate(() => ({ pts: ABCAPP.points(), max: ABCAPP.maxPoints(), lvl: ABCAPP.level().name, badges: ABCAPP.badges().filter(b => b.got).length, all: ABCAPP.badges().length }));
+  console.log('Na koniec:', JSON.stringify(info));
+  ok(info.pts === info.max, 'maksymalna liczba punktów ' + info.pts + '/' + info.max);
+  ok(info.badges === info.all, 'wszystkie odznaki');
+  ok(info.lvl === 'Ekspert', 'poziom Ekspert');
+
+  // Trwałość po przeładowaniu
+  await p.reload(); await p.waitForTimeout(200);
+  const after = await p.evaluate(() => ABCAPP.points());
+  ok(after === info.pts, 'postęp zachowany po przeładowaniu');
+  await p.goto(BASE + '#/');
+  const home = await p.$eval('main', x => x.innerText);
+  ok(/Ekspert/.test(home) && /10 \/ 10|10\/10/.test(home), 'strona główna pokazuje poziom i ukończone moduły');
+
+  // Eksport kopii, reset, import
+  await p.goto(BASE + '#/ustawienia');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="export"]')]);
+  const fpath = await dl.path();
+  ok(fpath, 'eksport kopii zapasowej: ' + dl.suggestedFilename());
+  await p.click('[data-act="reset"]');
+  await p.waitForTimeout(200);
+  ok(await p.evaluate(() => ABCAPP.points()) === 0, 'reset postępów');
+  await p.goto(BASE + '#/ustawienia');
+  await p.setInputFiles('#importFile', fpath);
+  await p.waitForTimeout(400);
+  ok(await p.evaluate(() => ABCAPP.points()) === info.pts, 'import kopii zapasowej');
+
+  // Motyw, czcionka, panel trenera
+  await p.click('#themeBtn'); const th = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  ok(th === 'light' || th === 'dark', 'przełącznik motywu: ' + th);
+  await p.goto(BASE + '#/trener');
+  const tt = await p.$eval('main', x => x.innerText);
+  ok(/Pytania do rodziny|pytania do dyskusji/i.test(tt), 'panel trenera');
+  await p.goto(BASE + '#/trener/m3');
+  ok(/Podsumowanie|Najważniejsze/i.test(await p.$eval('main', x => x.innerText)), 'panel trenera – moduł');
+  await p.goto(BASE + '#/trener/test?m=m3');
+  await p.click('#groupBox .choices button[data-i="0"]'); await p.click('#groupBox [data-act="check"]');
+  ok(await p.$('#groupBox .feedback'), 'wspólny test – pokaż odpowiedź');
+  await p.goto(BASE + '#/pomoc/blik');
+  ok(/BLIK/.test(await p.$eval('main', x => x.innerText)), 'pomoc – bezpośredni link do sytuacji');
+
+  // Martwe przyciski: każdy <button> w głównych widokach powinien mieć obsługę
+  const views = ['#/', '#/kurs', '#/test', '#/pomoc', '#/sciagawka', '#/zrodla', '#/ustawienia', '#/osiagniecia', '#/trener', '#/certyfikat'];
+  for (const v of views) {
+    await p.goto(BASE + v); await p.waitForTimeout(50);
+    const dead = await p.evaluate(() => [...document.querySelectorAll('button')].filter(b => !b.disabled && !b.onclick && !b.closest('[onclick]') && !b.closest('.choices,.sos-grid,.inbox-list,.verdicts,.order-list,.hs-area,.tabs,nav') && !b.form && !b.hasAttribute('data-set') && !b.hasAttribute('data-tab')).map(b => b.textContent.trim().slice(0, 40)));
+    ok(!dead.length, 'brak martwych przycisków na ' + v + (dead.length ? ': ' + dead.join(' | ') : ''));
+    const links = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => h === '#' || h === '' || h === 'javascript:void(0)'));
+    ok(!links.length, 'brak pustych linków na ' + v);
+  }
+  // Poziome przewijanie (responsywność)
+  for (const v of ['#/', '#/modul/m2/5', '#/modul/m8/5', '#/modul/m3/5', '#/pomoc', '#/trener', '#/modul/m10/3']) {
+    await p.goto(BASE + v); await p.waitForTimeout(80);
+    const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    ok(ov <= 1, 'brak poziomego przewijania ' + v + ' (' + ov + 'px)');
+  }
+  console.log('Przetestowane ścieżki rozmów:', branchPaths);
+  console.log('Błędy JS:', errs.length); errs.forEach(e => console.log('  ', e));
+  console.log(fails ? '❌ NIEUDANE TESTY: ' + fails : '✅ Wszystkie testy przeszły');
+  await b.close();
+  process.exit(fails || errs.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
