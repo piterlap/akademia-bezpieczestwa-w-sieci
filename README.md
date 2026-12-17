@@ -20,8 +20,8 @@ Nie trzeba niczego instalować ani programować. Uczestnicy nie zakładają kont
 ## Zawartość kursu
 
 - 10 modułów (psychologia oszusta, phishing, telefony, bankowość i BLIK, media społecznościowe, hasła i 2FA, higiena urządzeń z instrukcjami dla iPhone/Android/Windows/macOS, zakupy, AI i deepfake, procedury po oszustwie),
-- każdy moduł w 9 krokach: wprowadzenie, historia, mechanizm, rozpoznawanie, symulacja, omówienie, zasady, quiz, zadanie praktyczne,
-- 30 ćwiczeń z 81 interaktywnymi scenariuszami (rozgałęzione rozmowy telefoniczne i czaty, skrzynka odbiorcza z 14 wiadomościami, wskazywanie sygnałów ostrzegawczych na profilu i w sklepach, karty decyzji, układanie procedury),
+- każdy moduł krok po kroku: wprowadzenie, historia, mechanizm, rozpoznawanie, każde ćwiczenie jako osobny krok („Ćwiczenie 1”, „Ćwiczenie 2”…), omówienie, zasady, quiz (5 pytań), zadanie praktyczne,
+- 30 ćwiczeń (każde z najwyżej 10 przykładami) z 77 interaktywnymi scenariuszami (rozgałęzione rozmowy telefoniczne i czaty, skrzynka odbiorcza z 10 wiadomościami, wskazywanie sygnałów ostrzegawczych na profilu i w sklepach, karty decyzji, układanie procedury),
 - 50 pytań w quizach modułów, test końcowy z 35 pytaniami, punkty, poziomy, 17 odznak, certyfikat (edukacyjny),
 - przewodnik awaryjny „Co się stało?” (10 sytuacji) z polskimi instytucjami (bank, 828 828 828, CERT Polska / 8080, zastrzeżenie PESEL, dokumenty, policja),
 - panel trenera do prowadzenia zajęć przez wideorozmowę, pytania do rodziny, wspólny test,

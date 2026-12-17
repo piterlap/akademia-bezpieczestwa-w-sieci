@@ -43,18 +43,22 @@ async function solveBranch(p, host, ex, strategy) {
 
   for (const m of mods) {
     console.log(' moduł', m.id);
-    for (let s = 1; s <= 9; s++) { await p.goto(BASE + '#/modul/' + m.id + '/' + s); await p.waitForTimeout(20); }
-    await p.goto(BASE + '#/modul/' + m.id + '/5');
-    await p.waitForSelector('[data-ex="0"] .ex');
-    ok((await p.$$('.ex-host')).length === 1, m.id + ' jedno ćwiczenie na podstronie');
+    const steps = await p.evaluate(id => ABCAPP.steps(id), m.id);
+    ok(steps.length === 8 + m.ex.length && steps.filter(k => /^ex\d+$/.test(k)).length === m.ex.length, m.id + ' każde ćwiczenie to osobny krok (' + steps.length + ' kroków)');
+    const stepOf = k => steps.indexOf(k) + 1;
+    for (let s = 1; s <= steps.length; s++) { await p.goto(BASE + '#/modul/' + m.id + '/' + s); await p.waitForTimeout(20); }
+    // z kroku „Rozpoznawanie” przyciskiem „dalej” do ćwiczenia 1
+    await p.goto(BASE + '#/modul/' + m.id + '/4');
+    await p.click('.lesson-nav .btn.primary');
     for (let i = 0; i < m.ex.length; i++) {
       const e = m.ex[i];
-      if (i > 0) {
-        // przejście przyciskiem „Następne ćwiczenie”
-        await p.click('.exnav-pager .btn.primary');
-        await p.waitForSelector('[data-ex="' + i + '"] .ex');
-        ok((await p.$eval('.exnav .counter', x => x.textContent)).startsWith('Ćwiczenie ' + (i + 1) + ' z '), m.id + ' licznik ćwiczenia ' + (i + 1));
-      }
+      if (i > 0) await p.click('.lesson-nav .btn.primary'); // przycisk „Ćwiczenie N →” na dole strony
+      await p.waitForSelector('[data-ex="' + i + '"] .ex');
+      ok(p.url().endsWith('#/modul/' + m.id + '/' + stepOf('ex' + (i + 1))), m.id + ' adres kroku ćwiczenia ' + (i + 1));
+      ok((await p.$$('.ex-host')).length === 1, m.id + ' jedno ćwiczenie w kroku');
+      const lbl = m.ex.length > 1 ? 'Ćwiczenie ' + (i + 1) : 'Ćwiczenie';
+      ok((await p.$eval('.stepper [aria-current="step"]', x => x.textContent)).includes(lbl), m.id + ' krok w pasku: ' + lbl);
+      ok((await p.$eval('article h2', x => x.textContent)).includes(lbl + (m.ex.length > 1 ? ' z ' + m.ex.length : '')), m.id + ' nagłówek: ' + lbl);
       const host = await p.$('[data-ex="' + i + '"]');
       const tag = m.id + '/' + e.id;
       if (e.type === 'branch') {
@@ -126,7 +130,7 @@ async function solveBranch(p, host, ex, strategy) {
       }
     }
     // Quiz – najpierw źle (sprawdzenie oceniania), potem dobrze
-    await p.goto(BASE + '#/modul/' + m.id + '/8');
+    await p.goto(BASE + '#/modul/' + m.id + '/' + stepOf('quiz'));
     for (const mode of ['wrong', 'right']) {
       await p.click('#quizBox [data-act="start"], #quizBox [data-act="again"]');
       for (const q of m.quiz) {
@@ -140,7 +144,7 @@ async function solveBranch(p, host, ex, strategy) {
       ok(sc === (mode === 'right' ? m.quiz.length : 0) + ' / ' + m.quiz.length, m.id + ' quiz wynik ' + mode + ' ' + sc);
     }
     // Zadanie praktyczne
-    await p.goto(BASE + '#/modul/' + m.id + '/9');
+    await p.goto(BASE + '#/modul/' + m.id + '/' + stepOf('task'));
     const ck = await p.$('[data-ck]'); if (ck) await ck.check();
     await p.click('[data-act="task"]');
     ok(await p.$('#taskBox.ok'), m.id + ' zadanie oznaczone');
@@ -149,24 +153,25 @@ async function solveBranch(p, host, ex, strategy) {
   }
 
   // Wznawianie: ćwiczenie w trakcie, ukończone ćwiczenie, rozmowa, quiz i test końcowy
-  await p.goto(BASE + '#/modul/m1/5/1');
+  await p.goto(BASE + '#/modul/m1/5');
   ok(/Ukończone/.test(await p.$eval('[data-ex="0"]', x => x.innerText)) && await p.$('[data-act="redo"]'), 'ukończone ćwiczenie pokazuje wynik zamiast zaczynać od nowa');
   await p.click('[data-act="redo"]');
   for (let k = 0; k < 2; k++) { await p.click('[data-ex="0"] .choices button[data-i="0"]'); await p.click('[data-ex="0"] [data-act="next"]'); }
-  await p.click('.exnav-list a[data-i="1"]'); await p.waitForSelector('[data-ex="1"]');
-  await p.click('.exnav-list a[data-i="0"]'); await p.waitForSelector('[data-ex="0"] .counter');
+  await p.click('.lesson-nav .btn.primary'); await p.waitForSelector('[data-ex="1"]');
+  ok(/Ćwiczenie 2/.test(await p.$eval('.stepper [aria-current="step"]', x => x.textContent)), 'przycisk „dalej” prowadzi do kroku Ćwiczenie 2');
+  await p.click('.stepper a[href="#/modul/m1/5"]'); await p.waitForSelector('[data-ex="0"] .counter');
   ok((await p.$eval('[data-ex="0"] .counter', x => x.textContent)) === 'Scenariusz 3 z 6', 'ćwiczenie w trakcie wznawia się od miejsca przerwania');
-  ok(/w trakcie/.test(await p.$eval('.exnav-list a[data-i="0"]', x => x.innerText)), 'kafelek pokazuje „w trakcie”');
   await p.reload(); await p.waitForSelector('[data-ex="0"] .counter');
   ok((await p.$eval('[data-ex="0"] .counter', x => x.textContent)) === 'Scenariusz 3 z 6', 'wznowienie działa też po zamknięciu i ponownym otwarciu strony');
-  await p.goto(BASE + '#/modul/m3/5/1'); await p.click('[data-act="redo"]');
+  await p.goto(BASE + '#/modul/m3/5'); await p.click('[data-act="redo"]');
   await p.click('[data-ex="0"] .choices button[data-i="0"]');
   const lines1 = await p.$$eval('[data-ex="0"] .transcript .ln', x => x.length);
-  await p.goto(BASE + '#/modul/m3/5/2'); await p.goto(BASE + '#/modul/m3/5/1'); await p.waitForSelector('[data-ex="0"] .transcript');
+  await p.goto(BASE + '#/modul/m3/6'); await p.goto(BASE + '#/modul/m3/5'); await p.waitForSelector('[data-ex="0"] .transcript');
   ok((await p.$$eval('[data-ex="0"] .transcript .ln', x => x.length)) === lines1 + 1 && await p.$('[data-ex="0"] .choices button'), 'rozmowa wznawia się z całą dotychczasową historią');
-  await p.goto(BASE + '#/modul/m2/8'); await p.click('#quizBox [data-act="start"]');
+  const m2q = await p.evaluate(() => ABCAPP.stepNum('m2', 'quiz'));
+  await p.goto(BASE + '#/modul/m2/' + m2q); await p.click('#quizBox [data-act="start"]');
   for (let k = 0; k < 2; k++) { await p.click('#quizBox .choices button[data-i="0"]'); if (await p.$('#quizBox [data-act="check"]')) await p.click('#quizBox [data-act="check"]'); await p.click('#quizBox [data-act="next"]'); }
-  await p.goto(BASE + '#/modul/m2/7'); await p.goto(BASE + '#/modul/m2/8');
+  await p.goto(BASE + '#/modul/m2/' + (m2q - 1)); await p.goto(BASE + '#/modul/m2/' + m2q);
   ok(await p.$('#quizBox [data-act="resume"]'), 'quiz: przycisk „Kontynuuj quiz”');
   await p.click('#quizBox [data-act="resume"]');
   ok((await p.$eval('#quizBox .counter', x => x.textContent)).startsWith('Pytanie 3 z'), 'quiz wznawia się od pytania 3');
@@ -175,6 +180,10 @@ async function solveBranch(p, host, ex, strategy) {
   await p.goto(BASE + '#/'); await p.goto(BASE + '#/test');
   await p.click('#finalBox [data-act="resume"]');
   ok((await p.$eval('#finalBox .counter', x => x.textContent)).startsWith('Pytanie 4 z'), 'test końcowy wznawia się od pytania 4');
+
+  // Stare linki „#/modul/m1/5/2” prowadzą do właściwego ćwiczenia
+  await p.goto(BASE + '#/'); await p.goto(BASE + '#/modul/m2/5/2'); await p.waitForSelector('[data-ex="1"] .ex');
+  ok(/Ćwiczenie 2/.test(await p.$eval('.stepper [aria-current="step"]', x => x.textContent)), 'stary link do ćwiczenia 2 działa');
 
   // Po przejściu wszystkich modułów
   let info = await p.evaluate(() => ({ pts: ABCAPP.points(), max: ABCAPP.maxPoints(), lvl: ABCAPP.level().name, badges: ABCAPP.badges().filter(b => b.got).length, all: ABCAPP.badges().length }));

@@ -32,6 +32,18 @@
     }
     return 0;
   };
+  function plural(n, one, few, many) { var d = n % 10, t = n % 100; return n + ' ' + (n === 1 ? one : (d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many)); }
+  // Opis wielkości ćwiczenia, żeby punkty nie myliły się z liczbą pytań
+  X.sizeLabel = function (ex) {
+    switch (ex.type) {
+      case 'cards': return plural(ex.items.length, 'sytuacja', 'sytuacje', 'sytuacji');
+      case 'inbox': return plural(ex.messages.length, 'wiadomość', 'wiadomości', 'wiadomości');
+      case 'order': return plural(ex.items.length, 'krok', 'kroki', 'kroków') + ' do ułożenia';
+      case 'branch': return '1 historia z wyborami';
+      case 'hotspot': return 'znajdź zagrożenia';
+    }
+    return '';
+  };
   X.count = function (ex) {
     // ile „scenariuszy” zawiera ćwiczenie (do statystyk)
     if (ex.tool) return 0;
@@ -67,7 +79,7 @@
   function head(ex, ctx) {
     var rec = ctx.prev;
     var status = ex.tool ? '<span class="tag info">🧰 Narzędzie</span>' :
-      (rec && rec.done ? '<span class="tag ok">✓ Ukończone · ' + rec.best + '/' + rec.max + ' pkt</span>' : '<span class="tag">Do wykonania · do ' + X.maxPoints(ex) + ' pkt</span>');
+      (rec && rec.done ? '<span class="tag ok">✓ Ukończone · ' + rec.best + '/' + rec.max + ' pkt</span>' : '<span class="tag">Do wykonania · ' + X.sizeLabel(ex) + ' · do ' + X.maxPoints(ex) + ' pkt</span>');
     return '<div class="ex-head"><h3>' + (ex.icon || '🎯') + ' ' + ex.title + '</h3>' + status + '</div>' +
       (ex.intro ? '<div class="ex-intro">' + ex.intro + '</div>' : '');
   }

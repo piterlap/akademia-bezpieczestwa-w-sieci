@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ FAIL: '
   await ctx.setOffline(true);
   await p.reload(); await p.waitForTimeout(800);
   const t = await p.$eval('main', x => x.innerText).catch(() => '');
-  ok(/Symulacja/.test(t), 'kurs działa bez internetu (moduł 4, symulacja)');
+  ok(/Ćwiczenie 1/.test(t), 'kurs działa bez internetu (moduł 4, ćwiczenie 1)');
   await p.goto(BASE + '#/pomoc'); await p.waitForTimeout(400);
   ok(/się stało/.test(await p.$eval('main', x => x.innerText)), 'pomoc awaryjna offline');
   await ctx.setOffline(false);

@@ -10,7 +10,7 @@ const BASE = process.env.BASE || 'http://localhost:8765/';
   const mods = await p.evaluate(() => ABCDATA.modules.map(m => m.id));
   console.log('modules', mods.join(','), 'final', await p.evaluate(() => ABCDATA.finalTest.length));
   const routes = ['#/', '#/kurs', '#/test', '#/certyfikat', '#/pomoc', '#/sciagawka', '#/zrodla', '#/ustawienia', '#/osiagniecia', '#/trener', '#/trener/test'];
-  for (const m of mods) { for (let s = 0; s < 9; s++) routes.push('#/modul/' + m + '/' + s); routes.push('#/trener/' + m); }
+  for (const m of mods) { for (let s = 0; s < 14; s++) routes.push('#/modul/' + m + '/' + s); routes.push('#/trener/' + m); }
   for (const r of routes) {
     await p.evaluate(h => { location.hash = h; }, r);
     await p.waitForTimeout(60);
