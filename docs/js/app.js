@@ -2,7 +2,7 @@
    Routing (#/...), zapis postępów w localStorage, punkty, odznaki, panel trenera. */
 (function () {
   'use strict';
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.1';
   var BUILD = '17.12.2026';
   var KEY = 'abc-progress-v1';
   var D = window.ABCDATA;
@@ -337,7 +337,8 @@
       case 'task': body = taskHtml(m); break;
     }
     var prev = step > 1 ? '<a class="btn" href="#/modul/' + m.id + '/' + (step - 1) + '">← ' + STEPS[step - 2][1] + '</a>' : '<a class="btn" href="#/kurs">← Moduły</a>';
-    var next = step < NS ? '<a class="btn primary" href="#/modul/' + m.id + '/' + (step + 1) + '">' + STEPS[step][1] + ' →</a>' : nextModuleBtn(m);
+    // Przycisk „dalej” w innym kolorze niż przyciski wewnątrz ćwiczenia (np. „Następny scenariusz”), z podpisem, dokąd prowadzi
+    var next = step < NS ? '<a class="btn next" href="#/modul/' + m.id + '/' + (step + 1) + '"><span class="cap">' + (STEPS[step].length > 3 ? '⏭ Przejdź do następnego ćwiczenia' : '⏭ Następny krok lekcji') + '</span><span>' + STEPS[step][1] + ' →</span></a>' : nextModuleBtn(m);
     main.innerHTML = '<div class="lesson-head"><span class="ic" aria-hidden="true">' + m.icon + '</span><div><div class="num">Moduł ' + m.num + ' · ' + m.level + ' · krok ' + step + ' z ' + NS + '</div><h1>' + m.title + '</h1></div></div>' +
       stepper + '<article class="card">' + body + '</article>' +
       (m.sources && (key === 'mech' || key === 'rules' || key === 'task') ? '<details class="acc"><summary>📘 Źródła do tego modułu (weryfikacja: ' + D.verified + ')</summary>' + srcLinks(m.sources) + '</details>' : '') +
@@ -350,8 +351,8 @@
   }
   function nextModuleBtn(m) {
     var i = MODS.indexOf(m);
-    if (i < MODS.length - 1) return '<a class="btn primary" href="#/modul/' + MODS[i + 1].id + '/1">Moduł ' + MODS[i + 1].num + ' →</a>';
-    return '<a class="btn primary" href="#/test">Test końcowy →</a>';
+    if (i < MODS.length - 1) return '<a class="btn next mod" href="#/modul/' + MODS[i + 1].id + '/1"><span class="cap">🏁 Koniec modułu – przejdź do</span><span>Moduł ' + MODS[i + 1].num + ': ' + MODS[i + 1].title + ' →</span></a>';
+    return '<a class="btn next mod" href="#/test"><span class="cap">🏁 Koniec ostatniego modułu</span><span>Test końcowy →</span></a>';
   }
   /* Każde ćwiczenie to osobny krok lekcji */
   function exUrl(m, i) { return stepUrl(m, 'ex' + (i + 1)); }

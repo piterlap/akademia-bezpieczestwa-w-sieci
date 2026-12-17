@@ -49,10 +49,10 @@ async function solveBranch(p, host, ex, strategy) {
     for (let s = 1; s <= steps.length; s++) { await p.goto(BASE + '#/modul/' + m.id + '/' + s); await p.waitForTimeout(20); }
     // z kroku „Rozpoznawanie” przyciskiem „dalej” do ćwiczenia 1
     await p.goto(BASE + '#/modul/' + m.id + '/4');
-    await p.click('.lesson-nav .btn.primary');
+    await p.click('.lesson-nav .btn.next');
     for (let i = 0; i < m.ex.length; i++) {
       const e = m.ex[i];
-      if (i > 0) await p.click('.lesson-nav .btn.primary'); // przycisk „Ćwiczenie N →” na dole strony
+      if (i > 0) await p.click('.lesson-nav .btn.next'); // przycisk „Ćwiczenie N →” na dole strony
       await p.waitForSelector('[data-ex="' + i + '"] .ex');
       ok(p.url().endsWith('#/modul/' + m.id + '/' + stepOf('ex' + (i + 1))), m.id + ' adres kroku ćwiczenia ' + (i + 1));
       ok((await p.$$('.ex-host')).length === 1, m.id + ' jedno ćwiczenie w kroku');
@@ -157,7 +157,7 @@ async function solveBranch(p, host, ex, strategy) {
   ok(/Ukończone/.test(await p.$eval('[data-ex="0"]', x => x.innerText)) && await p.$('[data-act="redo"]'), 'ukończone ćwiczenie pokazuje wynik zamiast zaczynać od nowa');
   await p.click('[data-act="redo"]');
   for (let k = 0; k < 2; k++) { await p.click('[data-ex="0"] .choices button[data-i="0"]'); await p.click('[data-ex="0"] [data-act="next"]'); }
-  await p.click('.lesson-nav .btn.primary'); await p.waitForSelector('[data-ex="1"]');
+  await p.click('.lesson-nav .btn.next'); await p.waitForSelector('[data-ex="1"]');
   ok(/Ćwiczenie 2/.test(await p.$eval('.stepper [aria-current="step"]', x => x.textContent)), 'przycisk „dalej” prowadzi do kroku Ćwiczenie 2');
   await p.click('.stepper a[href="#/modul/m1/5"]'); await p.waitForSelector('[data-ex="0"] .counter');
   ok((await p.$eval('[data-ex="0"] .counter', x => x.textContent)) === 'Scenariusz 3 z 6', 'ćwiczenie w trakcie wznawia się od miejsca przerwania');

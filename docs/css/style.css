@@ -12,6 +12,7 @@
   --accent: #3dd6c6;
   --accent-ink: #062521;
   --accent2: #6f97ff;
+  --step: #6f97ff; --step-ink: #0b1530; --modc: #b49cff; --modc-ink: #1b0f33;
   --ok: #34c77b;
   --ok-bg: rgba(52, 199, 123, .14);
   --warn: #f3b941;
@@ -40,6 +41,7 @@ html[data-theme="light"] {
   --accent: #0a7f77;
   --accent-ink: #ffffff;
   --accent2: #2c5bd0;
+  --step: #2c5bd0; --step-ink: #ffffff; --modc: #6b3fc9; --modc-ink: #ffffff;
   --ok: #147a43;
   --ok-bg: #e3f5eb;
   --warn: #8f5a00;
@@ -58,6 +60,7 @@ html[data-theme="light"] {
   html[data-theme="auto"] {
     --bg: #f3f6fb; --bg2: #e9eef7; --card: #ffffff; --card2: #f5f8fd; --line: #d3dcea;
     --text: #132038; --muted: #4a5a77; --accent: #0a7f77; --accent-ink: #ffffff; --accent2: #2c5bd0;
+    --step: #2c5bd0; --step-ink: #ffffff; --modc: #6b3fc9; --modc-ink: #ffffff;
     --ok: #147a43; --ok-bg: #e3f5eb; --warn: #8f5a00; --warn-bg: #fff3d6; --bad: #b3261e; --bad-bg: #fde7e6;
     --info-bg: #e7eefe; --focus: #b35c00; --shadow: 0 6px 18px rgba(20, 40, 80, .10);
     --bubble-them: #e7ecf6; --bubble-me: #d4f2ee;
@@ -238,6 +241,12 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 20px 16px 40px; outline:
 .step-title .kicker { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: .78em; }
 .lesson-nav { position: static; z-index: 10; display: flex; gap: 10px; justify-content: space-between; padding: 14px 0 6px; }
 @media (min-width: 900px) and (min-height: 700px) { .lesson-nav { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 35%); } }
+.lesson-nav { border-top: 2px dashed var(--line); margin-top: 18px; }
+/* „Dalej” w lekcji (niebieski) i przejście do kolejnego modułu (fioletowy) – inne niż przyciski w ćwiczeniu (turkusowe) */
+.btn.next { flex-direction: column; gap: 0; background: var(--step); border-color: var(--step); color: var(--step-ink); }
+.btn.next.mod { background: var(--modc); border-color: var(--modc); color: var(--modc-ink); }
+.btn.next:hover { filter: brightness(1.08); }
+.btn.next .cap { font-size: .78em; font-weight: 600; opacity: .92; }
 .lesson-nav .btn { flex: 1 1 0; min-width: 0; max-width: 320px; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .lesson-nav { flex-direction: column-reverse; } .lesson-nav .btn { max-width: none; width: 100%; } }
 
