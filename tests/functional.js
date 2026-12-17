@@ -41,6 +41,30 @@ async function solveBranch(p, host, ex, strategy) {
   const mods = await p.evaluate(() => ABCDATA.modules.sort((a, b) => a.num - b.num).map(m => ({ id: m.id, ex: m.exercises.map(e => ({ id: e.id, type: e.type, tool: e.tool, n: (e.items || e.messages || []).length, nodes: e.nodes ? Object.keys(e.nodes).length : 0, max: ABCX.maxPoints(e) })), quiz: m.quiz.map(q => ({ multi: q.type === 'multi', correct: q.correct })) })));
   console.log('Moduły:', mods.length, MOBILE ? '(iPhone 13)' : '(desktop)');
 
+  // Ostrzeżenie „Czy na pewno chcesz przejść dalej?” przy nieukończonym ćwiczeniu i module
+  await p.goto(BASE + '#/modul/m1/5'); await p.waitForSelector('[data-ex="0"] .ex');
+  await p.click('.lesson-nav .btn.next');
+  ok(await p.waitForSelector('.modal', { timeout: 2000 }).catch(() => null), 'okno ostrzeżenia przy nieukończonym ćwiczeniu');
+  ok(/nie jest jeszcze ukończone/.test(await p.$eval('.modal', x => x.innerText)), 'okno mówi, że ćwiczenie nie jest ukończone');
+  await p.click('.modal [data-act="stay"]');
+  ok(!(await p.$('.modal')) && p.url().endsWith('#/modul/m1/5'), '„Zostań i dokończ” zostawia w ćwiczeniu');
+  await p.click('.lesson-nav .btn.next'); await p.click('.modal [data-act="go"]');
+  await p.waitForSelector('[data-ex="1"] .ex');
+  ok(p.url().endsWith('#/modul/m1/6'), '„Przejdź mimo to” przechodzi dalej');
+  await p.click('.stepper a[href="#/modul/m1/8"]');
+  ok(await p.waitForSelector('.modal', { timeout: 2000 }).catch(() => null), 'ostrzeżenie także przy skoku w pasku kroków');
+  await p.keyboard.press('Escape');
+  ok(!(await p.$('.modal')) && p.url().endsWith('#/modul/m1/6'), 'Escape zamyka okno');
+  await p.goto(BASE + '#/modul/m1/4'); await p.click('.lesson-nav .btn.next');
+  ok(!(await p.$('.modal')) && p.url().endsWith('#/modul/m1/5'), 'bez ostrzeżenia na krokach z samą treścią');
+  await p.goto(BASE + '#/modul/m1/10'); await p.click('.lesson-nav .btn.next.mod');
+  ok(await p.waitForSelector('.modal', { timeout: 2000 }).catch(() => null), 'ostrzeżenie przy przejściu do kolejnego modułu');
+  ok(/następnego modułu/.test(await p.$eval('.modal', x => x.innerText)) && /brakuje: 2 ćwiczenia i quiz/.test(await p.$eval('.modal', x => x.innerText)), 'okno wymienia, czego brakuje w module');
+  await p.click('.modal [data-act="stay"]'); await p.waitForSelector('[data-ex="0"] .ex');
+  ok(p.url().endsWith('#/modul/m1/5'), '„Wróć i dokończ moduł” prowadzi do pierwszego niedokończonego ćwiczenia');
+  await p.goto(BASE + '#/modul/m1/10'); await p.click('.lesson-nav .btn.next.mod'); await p.click('.modal [data-act="go"]'); await p.waitForTimeout(100);
+  ok(p.url().endsWith('#/modul/m2/1'), 'przejście do modułu 2 po potwierdzeniu');
+
   for (const m of mods) {
     console.log(' moduł', m.id);
     const steps = await p.evaluate(id => ABCAPP.steps(id), m.id);

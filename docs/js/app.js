@@ -2,7 +2,7 @@
    Routing (#/...), zapis postępów w localStorage, punkty, odznaki, panel trenera. */
 (function () {
   'use strict';
-  var VERSION = '1.4.4';
+  var VERSION = '1.5.0';
   var BUILD = '17.12.2026';
   var KEY = 'abc-progress-v1';
   var D = window.ABCDATA;
@@ -343,11 +343,72 @@
       stepper + '<article class="card">' + body + '</article>' +
       (m.sources && (key === 'mech' || key === 'rules' || key === 'task') ? '<details class="acc"><summary>📘 Źródła do tego modułu (weryfikacja: ' + D.verified + ')</summary>' + srcLinks(m.sources) + '</details>' : '') +
       '<nav class="lesson-nav" aria-label="Nawigacja lekcji">' + prev + next + '</nav>';
+    wireLeaveGuard(m, step, key, exi);
     if (key === 'ex') mountExercise(m, exi);
     if (key === 'quiz') mountQuiz(m);
     if (key === 'task') wireTask(m);
     var cur = $('.stepper [aria-current="step"]');
     if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* ignoruj */ } }
+  }
+  /* Ostrzeżenie przy przechodzeniu dalej bez ukończenia ćwiczenia, quizu lub modułu */
+  function leaveInfo(m, key, exi, toModule) {
+    var lines = [];
+    if (key === 'ex' && exi >= 0) {
+      var e = m.exercises[exi];
+      if (!e.tool && !exIsDone(m, exi)) {
+        lines.push('<b>' + (m.exercises.length > 1 ? 'Ćwiczenie ' + (exi + 1) : 'Ćwiczenie') + '</b> („' + e.title + '”) nie jest jeszcze ukończone.' +
+          (S.inprog && S.inprog[exKey(m, e)] ? ' Twój postęp jest zapisany – po powrocie zaczniesz w tym samym miejscu.' : ''));
+      }
+    }
+    if (key === 'quiz' && !(S.quiz[m.id] && S.quiz[m.id].done)) lines.push('<b>Quiz</b> nie jest jeszcze rozwiązany.');
+    if (toModule && !modComplete(m) && !lines.length) {
+      var miss = [], left = scorable(m).length - exDone(m);
+      if (left > 0) miss.push(left === 1 ? '1 ćwiczenie' : left + (left < 5 ? ' ćwiczenia' : ' ćwiczeń'));
+      if (!(S.quiz[m.id] && S.quiz[m.id].done)) miss.push('quiz');
+      lines.push('<b>Moduł ' + m.num + '</b> nie jest jeszcze ukończony – brakuje: ' + miss.join(' i ') + '.');
+      var back = left > 0 ? exUrl(m, firstUndone(m)) : stepUrl(m, 'quiz');
+    }
+    if (!lines.length) return null;
+    return { back: back || null, title: toModule ? 'Czy na pewno chcesz przejść do następnego modułu?' : 'Czy na pewno chcesz przejść dalej?', lines: lines };
+  }
+  function wireLeaveGuard(m, step, key, exi) {
+    $$('.lesson-nav a.next, .stepper a').forEach(function (a) {
+      var mod = /\bmod\b/.test(a.className);
+      var target = parseInt((a.getAttribute('href') || '').split('/')[3], 10);
+      if (!mod && !(target > step)) return; // ostrzegamy tylko przy przechodzeniu do przodu
+      a.addEventListener('click', function (ev) {
+        if (S.settings.present) return; // prowadzący na wspólnym ekranie przechodzi bez pytań
+        var info = leaveInfo(m, key, exi, mod);
+        if (!info) return;
+        ev.preventDefault();
+        askLeave(info, a.getAttribute('href'), a);
+      });
+    });
+  }
+  function askLeave(info, href, opener) {
+    var bg = document.createElement('div');
+    bg.className = 'modal-bg';
+    bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="leaveT"><h2 id="leaveT">⚠️ ' + info.title + '</h2>' +
+      info.lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') +
+      '<p class="muted"><small>Punkty i odznakę za moduł dostaniesz po ukończeniu wszystkich ćwiczeń i quizu. Do pominiętych kroków możesz wrócić w każdej chwili.</small></p>' +
+      '<div class="btnrow"><button type="button" class="btn primary" data-act="stay">' + (info.back ? '✋ Wróć i dokończ moduł' : '✋ Zostań i dokończ') + '</button><button type="button" class="btn" data-act="go">Przejdź mimo to →</button></div></div>';
+    document.body.appendChild(bg);
+    function close(back) {
+      document.removeEventListener('keydown', onKey);
+      if (bg.parentNode) bg.parentNode.removeChild(bg);
+      if (back && opener) opener.focus();
+    }
+    function onKey(e) { if (e.key === 'Escape' || e.keyCode === 27) close(true); }
+    document.addEventListener('keydown', onKey);
+    bg.addEventListener('click', function (e) { if (e.target === bg) close(true); });
+    $('[data-act="stay"]', bg).onclick = function () {
+      close(false);
+      if (info.back) { location.hash = info.back; return; }
+      var h = $('.ex-host') || $('#quizBox');
+      if (h && h.scrollIntoView) h.scrollIntoView();
+    };
+    $('[data-act="go"]', bg).onclick = function () { close(false); location.hash = href; };
+    $('[data-act="stay"]', bg).focus();
   }
   function nextModuleBtn(m) {
     var i = MODS.indexOf(m);
