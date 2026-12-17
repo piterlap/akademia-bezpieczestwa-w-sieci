@@ -7,11 +7,11 @@
     id: 'm3', num: 3, icon: '📞', title: 'Oszustwa telefoniczne',
     short: 'Fałszywy bank, „policjant”, „wnuczek”, pomoc techniczna i konsultant inwestycyjny.',
     level: 'Podstawy', minutes: 45, badge: ['📞', 'Nie dam się zagadać'],
-    sources: ['policja', 'cbzc', 'cert', 'knf', 'ms_support'],
+    sources: ['policja', 'cbzc', 'cert', 'knf', 'pko_konsultant', 'mbank_konsultant', 'ms_support'],
 
     intro: '<p>Rozmowa telefoniczna to dla oszusta najlepsze narzędzie: może reagować na Twoje wątpliwości, budować relację, podnosić głos lub uspokajać. Nie masz czasu na zastanowienie, a w tle słychać „biuro” lub „komisariat”.</p>' +
       '<p>W tym module poznasz najczęstsze scenariusze:</p><ul><li>fałszywy pracownik banku („dział bezpieczeństwa”),</li><li>„policjant” i „akcja specjalna”,</li><li>„pracownik poczty” lub operatora,</li><li>„pomoc techniczna” Microsoft/Apple,</li><li>„wnuczek”, „córka”, „członek rodziny w kłopotach”,</li><li>konsultant inwestycyjny,</li><li>oszustwa z użyciem sztucznej inteligencji i sklonowanego głosu.</li></ul>' +
-      '<div class="box rec"><span class="lbl">✅ Zasada, której nauczysz się na pamięć</span><b>Rozłącz się i samodzielnie zadzwoń na oficjalny numer</b> – z karty, umowy, strony internetowej instytucji lub z kontaktów zapisanych wcześniej w telefonie.</div>',
+      '<div class="box rec"><span class="lbl">✅ Zasada, której nauczysz się na pamięć</span><b>Rozłącz się i samodzielnie zadzwoń na oficjalny numer</b> – z aplikacji banku, strony internetowej instytucji, umowy, karty lub z kontaktów zapisanych wcześniej w telefonie.</div>',
 
     story: '<p><b>Pani Halina, 72 lata.</b> Telefon stacjonarny dzwoni o 10 rano.</p>' +
       '<div class="ln them" style="max-width:100%"><span class="nm">Głos młodego mężczyzny, płacz</span>Babciu… to ja… miałem wypadek… potrąciłem kobietę… Babciu, pomóż…</div>' +
@@ -30,6 +30,9 @@
       '<details class="acc"><summary>💻 „Pomoc techniczna” Microsoft / Apple</summary><p>Wyskakujące okno z alarmem „Wykryto wirusa! Zadzwoń pod numer…”, czasem głośny dźwięk. Albo telefon: „Pani komputer wysyła wirusy”. Cel: zdalny dostęp do komputera, „opłata za naprawę”, kradzież bankowości.</p>' + U.fact('Microsoft i Apple <b>nie dzwonią</b> z własnej inicjatywy w sprawie wirusów na Twoim komputerze, a prawdziwe komunikaty o błędach nie zawierają numeru telefonu do „pomocy technicznej”.') + '</details>' +
       '<details class="acc"><summary>📈 „Konsultant inwestycyjny”</summary><p>Dzwoni po tym, jak zostawiłeś numer w formularzu przy reklamie. Profesjonalny, cierpliwy, buduje relację tygodniami. Cel: coraz większe wpłaty na fałszywą platformę. Szczegóły w module 4.</p></details>' +
       '<details class="acc"><summary>🤖 AI i sklonowany głos</summary><p>Do sklonowania głosu może wystarczyć krótkie nagranie – np. filmik z mediów społecznościowych. Głos „córki” w telefonie może być wygenerowany. Obrona: oddzwonienie na znany numer i <b>rodzinne hasło bezpieczeństwa</b> (moduł 9).</p></details>' +
+      '<h3>Nie masz karty przy sobie? Sprawdź przez aplikację banku</h3>' +
+      '<p>Numer infolinii jest nie tylko na karcie. Znajdziesz go też <b>w aplikacji banku</b> (opcja kontaktu z bankiem – w wielu aplikacjach można zadzwonić jednym przyciskiem), na stronie banku wpisanej samodzielnie i w umowie. Najwygodniej zapisać go wcześniej w kontaktach.</p>' +
+      U.fact('Część banków w Polsce (np. PKO Bank Polski i mBank) pozwala <b>potwierdzić w aplikacji, że dzwoni prawdziwy pracownik</b>: w trakcie rozmowy prosisz o weryfikację, a w aplikacji pojawia się powiadomienie z danymi pracownika. Brak powiadomienia, „awaria systemu” albo link przysłany SMS-em zamiast powiadomienia w aplikacji oznaczają oszustwo. Nie każdy bank ma tę funkcję – sprawdź w swojej aplikacji lub na stronie banku. Źródła: strony PKO BP i mBanku (lista źródeł pod lekcją).') +
       '<h3>Uwaga na telefon stacjonarny</h3>' + U.warn('Oszuści potrafią mówić: „proszę się rozłączyć i zadzwonić na 112 / do banku, potwierdzą”. Jeśli dzwonisz z <b>telefonu stacjonarnego</b>, a oszust nie odłożył słuchawki, połączenie może się nie zakończyć – i „dodzwonisz się” znowu do oszusta. Bezpiecznie: zadzwoń z <b>innego telefonu</b> (np. komórki) lub odczekaj kilka minut.'),
 
     signals: [
@@ -51,13 +54,17 @@
           a: { lines: [{ who: 'them', name: 'Konsultant', text: 'Dzień dobry, Michał Zieliński, dział bezpieczeństwa Banku Zaufania. Właśnie wykryliśmy próbę kradzieży pieniędzy z Pani konta. Musimy natychmiast zabezpieczyć środki.' }], choices: [
             { text: '😨 „O Boże! Co mam robić?”', next: 'panic' },
             { text: '🤔 „Skąd mam wiedzieć, że Pan jest z banku?”', next: 'verify' },
-            { text: '📵 „Rozłączę się i oddzwonię na numer z karty.”', next: 'hangtry', best: true },
-            { text: '☎️ Bez słowa rozłączam się i dzwonię na numer z odwrotu karty', next: 'callback', best: true }] },
+            { text: '📵 „Rozłączę się i sama zadzwonię do banku.”', next: 'hangtry', best: true },
+            { text: '☎️ Bez słowa rozłączam się, otwieram aplikację banku i dzwonię na infolinię stamtąd', next: 'callback', best: true }] },
           verify: { lines: [{ who: 'them', name: 'Konsultant', text: 'Bardzo dobrze, że jest Pani ostrożna! Proszę spojrzeć na ekran – dzwonię z oficjalnego numeru infolinii. Mogę też podać ostatnie cyfry Pani rachunku: 4521. Zgadza się?' }, { who: 'narr', text: 'Cyfry rzeczywiście się zgadzają.' }], choices: [
             { text: '„Zgadza się… dobrze, wierzę Panu.”', next: 'panic' },
+            { text: '📲 „Proszę potwierdzić swoją tożsamość powiadomieniem w mojej aplikacji bankowej.”', next: 'appcheck' },
             { text: '„Numer można podrobić, a dane mogły wyciec. Oddzwonię sama.”', next: 'hangtry', best: true }] },
+          appcheck: { lines: [{ who: 'them', name: 'Konsultant', text: 'Oczywiście, już wysyłam… Niestety, system potwierdzeń w aplikacji ma dziś awarię. Wyślę Pani SMS-em link do <b>strony weryfikacyjnej</b> – proszę się tam zalogować, to potrwa minutę.' }, { who: 'narr', text: 'Sprawdzasz aplikację banku: nie ma w niej żadnego powiadomienia o rozmowie z pracownikiem.' }], prompt: 'Co robisz?', choices: [
+            { text: 'Klikam link z SMS-a i loguję się – skoro aplikacja ma awarię', next: 'badLink' },
+            { text: '„Brak potwierdzenia w aplikacji = to nie bank.” Rozłączam się i dzwonię do banku przez aplikację', next: 'callback', best: true }] },
           hangtry: { lines: [{ who: 'them', name: 'Konsultant', text: '(podniesionym głosem) Proszę tego nie robić! Jeśli się Pani rozłączy, przestępca w ciągu kilku minut wyprowadzi wszystkie pieniądze. Linie są przeciążone, nie dodzwoni się Pani. Jestem tu, żeby pomóc!' }], prompt: 'Rozmówca naciska. Co robisz?', choices: [
-            { text: 'Mimo to rozłączam się i dzwonię na numer z karty – z komórki', next: 'callback', best: true },
+            { text: 'Mimo to rozłączam się i sama dzwonię na oficjalny numer banku', next: 'callback', best: true },
             { text: 'Zostaję na linii – boję się stracić pieniądze', next: 'panic' }] },
           panic: { lines: [{ who: 'them', name: 'Konsultant', text: 'Spokojnie, jestem tu, żeby pomóc. Ktoś właśnie zlecił przelew 8 400 zł. Musimy przenieść Pani środki na tymczasowe <b>konto techniczne</b> banku, zanim przestępca zdąży. Proszę zalogować się do aplikacji.' }], choices: [
             { text: 'Loguję się i robię, co mówi', next: 'transfer' },
@@ -69,16 +76,17 @@
           transfer: { lines: [{ who: 'them', name: 'Konsultant', text: 'Proszę wpisać numer konta technicznego, który podam, i tytuł „zabezpieczenie środków”. Przyjdzie SMS – proszę wpisać kod w aplikacji, nie musi mi go Pani czytać. I proszę <b>nie odbierać</b> teraz innych telefonów – przestępcy mogą się pod nas podszywać.' }, { who: 'sys', name: 'SMS od banku', text: 'Bank Zaufania: Przelew na rachunek obcy 8 400,00 PLN, odbiorca: J. K. Kod: 772 913. Nie podawaj kodu nikomu.' }], prompt: 'Czytasz SMS. Co robisz?', choices: [
             { text: 'Wpisuję kod – przecież to przelew na „konto banku”', next: 'badTransfer' },
             { text: '„Przelew na rachunek obcy, odbiorca J. K.” – przerywam, rozłączam się i dzwonię do banku', next: 'late', best: true }] },
-          callback: { lines: [{ who: 'narr', text: 'Dzwonisz z komórki na numer z odwrotu karty. Konsultantka sprawdza Twoje konto.' }, { who: 'them', name: 'Prawdziwa konsultantka', text: 'Na Pani koncie nie ma żadnych podejrzanych operacji, a nasz bank nie dzwonił do Pani. To była próba oszustwa – dziękuję za zgłoszenie. Proszę nie odbierać już telefonów od tej osoby.' }], choices: [
+          callback: { lines: [{ who: 'narr', text: 'Otwierasz aplikację banku i dzwonisz na infolinię przez opcję kontaktu z bankiem (ten sam numer jest na stronie banku, w umowie i na odwrocie karty). Konsultantka sprawdza Twoje konto.' }, { who: 'them', name: 'Prawdziwa konsultantka', text: 'Na Pani koncie nie ma żadnych podejrzanych operacji, a nasz bank nie dzwonił do Pani. To była próba oszustwa – dziękuję za zgłoszenie. Proszę nie odbierać już telefonów od tej osoby.' }], choices: [
             { text: 'Dziękuję. Zgłoszę numer i opowiem o tym rodzinie.', next: 'good', best: true }] },
           good: { end: 'good', title: 'Pieniądze bezpieczne!', text: 'Rozłączenie się i samodzielne oddzwonienie na oficjalny numer przerywa każde oszustwo „na pracownika banku”. Nie musiałeś/aś rozpoznawać, czy rozmówca kłamie – wystarczyło sprawdzić.' },
-          late: { end: 'mixed', title: 'Udało się – w ostatniej chwili', text: 'Przerwałeś rozmowę, gdy pojawiło się bezpośrednie żądanie. Świetnie! Teraz zadzwoń do banku (z innego telefonu, numer z karty) i opowiedz o próbie oszustwa. Na przyszłość: rozłączaj się już przy pierwszym sygnale – strachu o pieniądze.' },
+          late: { end: 'mixed', title: 'Udało się – w ostatniej chwili', text: 'Przerwałeś rozmowę, gdy pojawiło się bezpośrednie żądanie. Świetnie! Teraz sama zadzwoń do banku – na numer z aplikacji banku, ze strony banku lub z karty – i opowiedz o próbie oszustwa. Na przyszłość: rozłączaj się już przy pierwszym sygnale – strachu o pieniądze.' },
           badTransfer: { end: 'bad', title: 'Pieniądze trafiły do przestępców', text: '„Konto techniczne” należało do oszustów (często do tzw. słupa). Pieniądze z przelewu natychmiastowego zostały wypłacone w kilka minut. Teraz liczy się czas: natychmiast dzwoń do banku, potem policja. Zobacz instrukcję w module 10.' },
+          badLink: { end: 'bad', title: 'Dane logowania trafiły do oszusta', text: '„Awaria” była wymówką – prawdziwy pracownik banku potrafi potwierdzić tożsamość w aplikacji, a oszust nie. Link prowadził do fałszywej strony banku: wpisany login i hasło oszust od razu wykorzystał. Natychmiast: telefon do banku (numer z aplikacji lub karty), blokada dostępu, zmiana hasła.' },
           badRemote: { end: 'bad', title: 'Oszust przejął kontrolę nad telefonem', text: 'Przez AnyDesk oszust widział ekran, Twoje logowanie do banku i kody. Sam wykonał przelewy. Natychmiast: tryb samolotowy, telefon do banku z innego urządzenia, odinstalowanie aplikacji, zmiana haseł.' }
         },
         mechanism: 'Oszust wywołuje <b>strach</b> („kradzież!”), pożycza <b>autorytet</b> banku (podrobiony numer, znajomość części danych), dodaje <b>pośpiech</b> i <b>izolację</b> („nie rozłączaj się”, „nie odbieraj innych telefonów”). Prawdziwym celem jest to, żebyś <b>sam</b> zrobił przelew lub dał dostęp do telefonu – wtedy bank widzi operację jako autoryzowaną przez Ciebie.',
         flags: ['„Musimy natychmiast zabezpieczyć środki”', 'Nacisk, żeby się nie rozłączać', '„Konto techniczne / bezpieczne”', 'Prośba o instalację AnyDesk lub podobnej aplikacji', 'SMS z banku mówi co innego niż rozmówca („rachunek obcy”)'],
-        right: ['Rozłącz się – nawet w pół zdania', 'Zadzwoń na numer z karty, umowy lub aplikacji – najlepiej z innego telefonu', 'Nigdy nie przelewaj pieniędzy na „bezpieczne konto” i nie instaluj aplikacji na prośbę rozmówcy', 'Zawsze czytaj treść SMS-a z kodem']
+        right: ['Rozłącz się – nawet w pół zdania', 'Zadzwoń na oficjalny numer banku – z aplikacji banku, strony banku, umowy lub karty (nie musisz mieć karty przy sobie)', 'Jeśli Twój bank to oferuje: poproś o potwierdzenie tożsamości pracownika w aplikacji – brak powiadomienia oznacza, że to nie bank', 'Nigdy nie przelewaj pieniędzy na „bezpieczne konto” i nie instaluj aplikacji na prośbę rozmówcy', 'Zawsze czytaj treść SMS-a z kodem']
       },
       {
         id: 'policja', type: 'branch', icon: '👮', title: 'Symulator: „Tu Centralne Biuro Śledcze”',
@@ -177,7 +185,8 @@
       '<div class="box"><span class="lbl">🗣️ Gotowe zdanie do zapamiętania</span><b>„Dziękuję, oddzwonię na oficjalny numer.”</b> – i rozłącz się. Nie musisz niczego tłumaczyć.</div>',
 
     rules: [
-      '<b>Rozłącz się i oddzwoń sam</b> na numer z karty, umowy, oficjalnej strony lub zapisanych kontaktów.',
+      '<b>Rozłącz się i oddzwoń sam</b> na oficjalny numer – z aplikacji banku, strony banku, umowy, karty lub zapisanych kontaktów.',
+      '<b>Sprawdź, czy Twój bank potwierdza tożsamość pracownika w aplikacji.</b> Jeśli tak – poproś o to w czasie rozmowy. Brak powiadomienia w aplikacji (albo „awaria” i link w SMS-ie) oznacza oszustwo. W razie wątpliwości i tak się rozłącz.',
       '<b>Dzwoń z innego telefonu</b>, jeśli rozmowa była na telefonie stacjonarnym – albo odczekaj kilka minut.',
       '<b>Bank i policja nigdy</b> nie proszą o przelew na „bezpieczne konto”, gotówkę dla „funkcjonariusza”, kody, PIN ani instalację aplikacji.',
       '<b>Nie podawaj imion</b> i szczegółów rozmówcy – niech to on się przedstawi.',
@@ -195,7 +204,7 @@
 
     task: {
       title: 'Przygotuj telefon na fałszywe połączenia',
-      html: '<ol><li>Zapisz w kontaktach <b>oficjalny numer infolinii swojego banku</b> (przepisz go z karty lub ze strony banku) – z nazwą np. „BANK – infolinia (z karty)”.</li><li>Zapisz numery najbliższych z pełnym opisem (np. „Tomek – wnuk”).</li><li>Jeśli masz telefon stacjonarny – przyklej obok niego karteczkę: <b>„Rozłącz się. Zadzwoń z komórki”</b>.</li><li>Opowiedz starszym członkom rodziny o oszustwie „na wnuczka” i „na policjanta”. Ustalcie, do kogo dzwonią w razie takiego telefonu.</li></ol>'
+      html: '<ol><li>Zapisz w kontaktach <b>oficjalny numer infolinii swojego banku</b> (znajdziesz go w aplikacji banku, na stronie banku lub na karcie) – z nazwą np. „BANK – infolinia”. Przy okazji sprawdź w aplikacji, czy Twój bank ma funkcję <b>potwierdzania tożsamości pracownika</b>, który dzwoni.</li><li>Zapisz numery najbliższych z pełnym opisem (np. „Tomek – wnuk”).</li><li>Jeśli masz telefon stacjonarny – przyklej obok niego karteczkę: <b>„Rozłącz się. Zadzwoń z komórki”</b>.</li><li>Opowiedz starszym członkom rodziny o oszustwie „na wnuczka” i „na policjanta”. Ustalcie, do kogo dzwonią w razie takiego telefonu.</li></ol>'
     },
 
     trainer: {

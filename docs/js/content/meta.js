@@ -67,6 +67,8 @@
     apple_iforgot: { name: 'Apple – odzyskiwanie hasła do Apple ID / Konta Apple', url: 'https://iforgot.apple.com/' },
     ms_security: { name: 'Microsoft – ustawienia zabezpieczeń konta', url: 'https://account.microsoft.com/security' },
     ms_recover: { name: 'Microsoft – formularz odzyskiwania konta', url: 'https://account.live.com/acsr' },
+    pko_konsultant: { name: 'PKO Bank Polski – jak sprawdzić, czy dzwoni pracownik banku (potwierdzenie w aplikacji IKO)', url: 'https://www.pkobp.pl/klient-indywidualny/aplikacja-iko-ipko/bezpieczenstwo/jak-sprawdzic-czy-dzwoni-pracownik-banku' },
+    mbank_konsultant: { name: 'mBank – potwierdzenie tożsamości pracownika w aplikacji', url: 'https://www.mbank.pl/indywidualny/aplikacja-i-serwis/pierwsze-kroki/potwierdzenie-tozsamosci' },
     ms_support: { name: 'Microsoft – Pomoc techniczna (oszustwa „na pomoc techniczną”)', url: 'https://support.microsoft.com/pl-pl' },
     fb_hacked: { name: 'Facebook – przejęte konto', url: 'https://www.facebook.com/hacked' },
     ig_hacked: { name: 'Instagram – przejęte konto', url: 'https://www.instagram.com/hacked' },
@@ -89,7 +91,7 @@
   /* ---------- Najważniejsze zasady (strona główna) ---------- */
   D.goldenRules = [
     { ic: '⏸️', t: 'Presja czasu = sygnał alarmowy', d: 'Gdy ktoś każe działać „natychmiast”, zatrzymaj się. Prawdziwe instytucje dają czas na sprawdzenie.' },
-    { ic: '📵', t: 'Rozłącz się i oddzwoń sam', d: 'Na numer z karty, umowy lub oficjalnej strony. Nigdy na numer podany przez rozmówcę.' },
+    { ic: '📵', t: 'Rozłącz się i oddzwoń sam', d: 'Na oficjalny numer – z aplikacji banku, strony, umowy lub karty. Nigdy na numer podany przez rozmówcę.' },
     { ic: '🔢', t: 'Kodów nie podaje się nikomu', d: 'BLIK, kod SMS, hasło, PIN, dane karty – nie dyktujesz ich nikomu, nawet „pracownikowi banku” czy „policji”.' },
     { ic: '🖥️', t: 'Nikt obcy nie steruje Twoim urządzeniem', d: 'Nie instaluj AnyDesk, TeamViewer ani innych aplikacji na prośbę osoby, która do Ciebie zadzwoniła.' },
     { ic: '🔗', t: 'Nie klikaj w linki z wiadomości o pieniądzach', d: 'Wejdź samodzielnie do aplikacji banku, kuriera czy urzędu i sprawdź tam.' },
