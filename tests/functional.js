@@ -2,6 +2,7 @@
 const { chromium, devices } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/';
 const MOBILE = process.env.MOBILE === '1';
+const PIN = process.env.TRAINER_PIN || '';
 async function hc(host, sel) { const el = await host.waitForSelector(sel, { timeout: 5000 }); await el.click(); }
 let fails = 0, branchPaths = 0; const ok = (c, m) => { if (!c) { fails++; console.log('  ✗ FAIL:', m); } else if (process.env.V) console.log('  ✓', m); };
 
@@ -186,6 +187,21 @@ async function solveBranch(p, host, ex, strategy) {
   // Motyw, czcionka, panel trenera
   await p.click('#themeBtn'); const th = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
   ok(th === 'light' || th === 'dark', 'przełącznik motywu: ' + th);
+  // Ukryty panel trenera z PIN-em
+  ok(!(await p.$('nav a[href="#/trener"]')) && !(await p.$('main a[href="#/trener"]')), 'brak odnośnika do panelu trenera w menu i na stronie');
+  await p.goto(BASE + '#/');
+  ok(!(await p.$('a[href="#/trener"]')), 'brak odnośnika do panelu na stronie głównej');
+  await p.goto(BASE + '#/trener/m3');
+  ok(await p.$('#pinForm'), 'panel trenera wymaga PIN-u');
+  await p.fill('#pinIn', '1234'); await p.click('#pinForm button[type=submit]'); await p.waitForTimeout(100);
+  ok(await p.$('#pinForm') && /Nieprawidłowy/.test(await p.$eval('.pin-msg', x => x.textContent)), 'błędny PIN odrzucony');
+  await p.waitForTimeout(1300);
+  // PIN nie jest zapisany w repozytorium: podaj go w zmiennej TRAINER_PIN (bez niej panel odblokowuje się bezpośrednio w pamięci).
+  if (PIN) { await p.fill('#pinIn', PIN); await p.click('#pinForm button[type=submit]'); await p.waitForTimeout(150); }
+  else { await p.evaluate(() => { const s = ABCAPP.state(); s.settings.trainer = true; localStorage.setItem('abc-progress-v1', JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(200); console.log('  (bez TRAINER_PIN – pominięto sprawdzenie poprawnego PIN-u)'); }
+  ok(!(await p.$('#pinForm')) && /Pytania do rodziny/i.test(await p.$eval('main', x => x.innerText)), 'poprawny PIN otwiera panel (moduł 3)');
+  await p.reload(); await p.waitForTimeout(200);
+  ok(!(await p.$('#pinForm')), 'panel pozostaje odblokowany po przeładowaniu');
   await p.goto(BASE + '#/trener');
   const tt = await p.$eval('main', x => x.innerText);
   ok(/Pytania do rodziny|pytania do dyskusji/i.test(tt), 'panel trenera');
@@ -194,6 +210,14 @@ async function solveBranch(p, host, ex, strategy) {
   await p.goto(BASE + '#/trener/test?m=m3');
   await p.click('#groupBox .choices button[data-i="0"]'); await p.click('#groupBox [data-act="check"]');
   ok(await p.$('#groupBox .feedback'), 'wspólny test – pokaż odpowiedź');
+  await p.goto(BASE + '#/'); await p.goto(BASE + '#/trener');
+  await p.check('#tAnswers'); await p.waitForTimeout(50);
+  ok(await p.evaluate(() => document.body.classList.contains('show-answers')), 'tryb odpowiedzi włączony');
+  await p.click('[data-act="lock"]'); await p.waitForTimeout(150);
+  ok(!(await p.evaluate(() => document.body.classList.contains('show-answers'))), 'blokada wyłącza tryb odpowiedzi');
+  await p.goto(BASE + '#/trener'); ok(await p.$('#pinForm'), 'po zablokowaniu panel znów wymaga PIN-u');
+  if (PIN) { await p.fill('#pinIn', PIN); await p.click('#pinForm button[type=submit]'); await p.waitForTimeout(150); }
+  else { await p.evaluate(() => { const s = ABCAPP.state(); s.settings.trainer = true; localStorage.setItem('abc-progress-v1', JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(200); }
   await p.goto(BASE + '#/pomoc/blik');
   ok(/BLIK/.test(await p.$eval('main', x => x.innerText)), 'pomoc – bezpośredni link do sytuacji');
 

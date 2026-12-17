@@ -2,7 +2,7 @@
    Routing (#/...), zapis postępów w localStorage, punkty, odznaki, panel trenera. */
 (function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var BUILD = '17.12.2026';
   var KEY = 'abc-progress-v1';
   var D = window.ABCDATA;
@@ -10,6 +10,18 @@
   var MODS = D.modules.slice().sort(function (a, b) { return a.num - b.num; });
   var FINAL = D.finalTest || [];
   var PASS = 0.75;
+  // Panel trenera jest ukryty (brak go w menu) i otwiera się po podaniu PIN-u.
+  // W kodzie jest tylko skrót PIN-u, nie sam PIN. To zasłonka przed ciekawskimi, nie zabezpieczenie:
+  // strona działa w całości w przeglądarce, więc osoba techniczna mogłaby ją obejść.
+  var TRAINER_PIN_HASH = '16586ca05362e6ce';
+  function pinHash(s) {
+    var h1 = 0x811c9dc5, h2 = 0x1b873593, str = 'abc-trener|' + s;
+    for (var r = 0; r < 3000; r++) {
+      for (var i = 0; i < str.length; i++) { var c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822507) >>> 0; }
+      str = h1.toString(16) + '.' + h2.toString(16) + '|' + s;
+    }
+    return h1.toString(16) + h2.toString(16);
+  }
   var STEPS = [
     ['intro', 'Wprowadzenie', '🎯'], ['story', 'Historia', '📖'], ['mech', 'Mechanizm', '🧠'], ['signals', 'Rozpoznawanie', '🚩'],
     ['sim', 'Symulacja', '🎮'], ['debrief', 'Omówienie', '💡'], ['rules', 'Zasady', '✅'], ['quiz', 'Quiz', '📝'], ['task', 'Zadanie', '🛠️']
@@ -21,7 +33,7 @@
   var storageOK = (function () { try { var k = '__abc_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } })();
   function defaults() {
     return { v: 1, created: new Date().toISOString(), visited: {}, ex: {}, quiz: {}, task: {}, checks: {}, final: null, last: null, name: '',
-      settings: { theme: 'auto', font: 1, present: false, answers: false } };
+      settings: { theme: 'auto', font: 1, present: false, answers: false, trainer: false } };
   }
   function load() {
     if (!storageOK) return defaults();
@@ -146,6 +158,7 @@
     var h = document.documentElement;
     h.setAttribute('data-theme', S.settings.theme || 'auto');
     h.setAttribute('data-font', String(S.settings.font || 1));
+    if (!S.settings.trainer) { S.settings.present = false; S.settings.answers = false; }
     document.body.classList.toggle('present', !!S.settings.present);
     document.body.classList.toggle('show-answers', !!S.settings.answers);
     var tb = $('#trainerBar');
@@ -236,8 +249,7 @@
       D.goldenRules.map(function (r) { return '<div class="card flat" style="margin:0"><h3>' + r.ic + ' ' + r.t + '</h3><p class="mt0" style="margin:0">' + r.d + '</p></div>'; }).join('') +
       '</div><div class="btnrow"><a class="btn" href="#/sciagawka">📄 Ściągawka i słowniczek (do wydruku)</a></div></section>' +
       '<section class="card" style="margin-top:18px"><h2>📲 Dodaj Akademię do ekranu telefonu</h2>' + installHtml() + '</section>' +
-      '<section class="grid g3" style="margin-top:18px">' +
-      '<a class="mod" href="#/trener"><span class="ic">🎓</span><span><span class="t">Panel trenera</span><span class="s">Dla osoby prowadzącej szkolenie rodziny (np. podczas wideorozmowy).</span></span></a>' +
+      '<section class="grid g2" style="margin-top:18px">' +
       '<a class="mod" href="#/zrodla"><span class="ic">📘</span><span><span class="t">Źródła i weryfikacja</span><span class="s">Skąd pochodzą informacje. Data weryfikacji: ' + D.verified + '</span></span></a>' +
       '<a class="mod" href="#/ustawienia"><span class="ic">⚙️</span><span><span class="t">Ustawienia</span><span class="s">Motyw, wielkość tekstu, kopia postępów, reset.</span></span></a></section>' +
       '<p class="muted center" style="margin-top:24px"><small>Kurs ma charakter edukacyjny. Wszystkie firmy, adresy i numery w ćwiczeniach są fikcyjne. Wersja ' + VERSION + ' (' + BUILD + ').</small></p>';
@@ -557,7 +569,7 @@
       '<hr><p><b>Reset</b> – usuwa wszystkie wyniki, punkty i odznaki z tego urządzenia.</p><div class="btnrow"><button type="button" class="btn danger" data-act="reset">🗑️ Wyzeruj postęp</button></div></section>' +
       '<section class="card"><h2>🔒 Prywatność</h2><ul><li>Brak kont, rejestracji, e-maili i danych osobowych.</li><li>Brak reklam, analityki i śledzenia. Strona nie łączy się z żadnymi zewnętrznymi serwisami.</li><li>Wyniki zapisują się tylko w pamięci tej przeglądarki (localStorage).</li><li>W ćwiczeniach nigdy nie wpisujesz prawdziwych haseł ani danych.</li></ul></section>' +
       '<section class="card"><h2>ℹ️ O platformie</h2><p>Wersja <b>' + VERSION + '</b> z dnia ' + BUILD + '. Dane instytucji zweryfikowane: ' + D.verified + '.</p><p>Po aktualizacji platformy przez prowadzącego nowa wersja wczyta się automatycznie przy następnym otwarciu strony z dostępem do internetu.</p>' +
-      '<div class="btnrow"><a class="btn" href="#/zrodla">📘 Źródła</a><a class="btn" href="#/trener">🎓 Panel trenera</a></div></section>';
+      '<div class="btnrow"><a class="btn" href="#/zrodla">📘 Źródła</a></div></section>';
     $$('[data-theme]', main).forEach(function (b) { b.onclick = function () { S.settings.theme = b.getAttribute('data-theme'); save(); applySettings(); pageSettings(); }; });
     $$('[data-font]', main).forEach(function (b) { b.onclick = function () { S.settings.font = +b.getAttribute('data-font'); save(); applySettings(); pageSettings(); }; });
     $('[data-act="export"]').onclick = exportProgress;
@@ -611,7 +623,34 @@
     if (p) p.onchange = function () { S.settings.present = p.checked; save(); applySettings(); };
     if (a) a.onchange = function () { S.settings.answers = a.checked; save(); applySettings(); };
   }
+  function trainerGate() {
+    main.innerHTML = '<div class="card" style="max-width:520px;margin:20px auto"><h1>🔒 Panel prowadzącego</h1>' +
+      '<p>Ta część jest przeznaczona dla osoby prowadzącej kurs. Wpisz kod PIN.</p>' +
+      '<form id="pinForm" autocomplete="off"><label for="pinIn"><b>Kod PIN</b></label><br>' +
+      '<input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" style="font:inherit;font-size:1.4em;letter-spacing:.3em;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);width:100%;max-width:260px;margin-top:6px">' +
+      '<div class="btnrow"><button type="submit" class="btn primary">Otwórz panel</button><a class="btn" href="#/">Wróć do kursu</a></div><p class="pin-msg" role="alert" aria-live="assertive"></p></form>' +
+      '<p class="muted"><small>Po poprawnym wpisaniu panel pozostanie otwarty na tym urządzeniu, dopóki go nie zablokujesz.</small></p></div>';
+    var f = $('#pinForm'), inp = $('#pinIn'), busy = false;
+    try { inp.focus(); } catch (e) { /* ignoruj */ }
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var v = (inp.value || '').replace(/\s/g, '');
+      if (pinHash(v) === TRAINER_PIN_HASH) { S.settings.trainer = true; save(); route(); return; }
+      busy = true; inp.value = '';
+      $('.pin-msg', f).innerHTML = '❌ Nieprawidłowy kod. Spróbuj ponownie.';
+      setTimeout(function () { busy = false; }, 1200);
+    };
+  }
+  function trainerLockHtml() {
+    return '<div class="card flat"><p class="mt0"><b>🔒 Panel jest otwarty na tym urządzeniu.</b> Jeśli korzystasz z cudzego telefonu lub komputera, zablokuj go po zajęciach.</p><div class="btnrow"><button type="button" class="btn danger" data-act="lock">Zablokuj panel na tym urządzeniu</button></div></div>';
+  }
+  function wireLock() {
+    var b = $('[data-act="lock"]');
+    if (b) b.onclick = function () { S.settings.trainer = false; S.settings.present = false; S.settings.answers = false; save(); applySettings(); location.hash = '#/'; };
+  }
   function pageTrainer(sub) {
+    if (!S.settings.trainer) return trainerGate();
     if (sub === 'test') return trainerTest();
     var m = sub ? modById(sub) : null;
     if (m) return trainerModule(m);
@@ -623,8 +662,9 @@
       trainerToggles() +
       '<h2>📚 Moduły – podsumowania i pytania do rodziny</h2><div class="modlist">' + MODS.map(function (m) {
         return '<a class="mod" href="#/trener/' + m.id + '"><span class="ic">' + m.icon + '</span><span><span class="counter">Moduł ' + m.num + ' · ' + m.level + '</span><span class="t" style="display:block">' + m.title + '</span><span class="s" style="display:block">' + m.trainer.summary.slice(0, 140) + '…</span></span></a>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + trainerLockHtml();
     wireTrainerToggles();
+    wireLock();
   }
   function trainerModule(m) {
     main.innerHTML = '<p><a href="#/trener">← Panel trenera</a></p><h1>' + m.icon + ' Moduł ' + m.num + ': ' + m.title + '</h1>' + trainerToggles() +

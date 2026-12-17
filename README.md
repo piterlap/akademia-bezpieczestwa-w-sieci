@@ -4,7 +4,11 @@ Projekt dla rodziny, żeby poradziła sobie w czasach AI w internecie: interakty
 
 ## Dla właściciela kursu (bez wiedzy technicznej)
 
-Wszystko, czego potrzebujesz, jest w katalogu **`dostawa/`**:
+**Publikacja przez GitHub Pages (zalecana):** strona publikuje się prosto z tego repozytorium – z gałęzi `claude/lucid-carson-hvhtmg`, folder `/docs`. Jednorazowo trzeba ustawić repozytorium jako publiczne i włączyć Pages (rozdział 2 instrukcji). Adres: https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/ – aktualizacje pojawiają się automatycznie.
+
+**Panel trenera** jest ukryty (nie ma go w menu): adres kursu + `#/trener`, wejście po podaniu PIN-u przekazanego właścicielowi poza repozytorium.
+
+Alternatywnie (Cloudflare Pages / Netlify) wszystko jest w katalogu **`dostawa/`**:
 
 | Plik | Co z nim zrobić |
 |---|---|
@@ -26,9 +30,9 @@ Nie trzeba niczego instalować ani programować. Uczestnicy nie zakładają kont
 ## Struktura repozytorium
 
 ```
-site/      – źródła strony (HTML, CSS, JavaScript, bez frameworków i bez budowania)
+docs/      – strona kursu (HTML, CSS, JavaScript, bez budowania; nazwa folderu wymagana przez GitHub Pages)
   js/content/  – treść modułów (m01–m10), test końcowy, źródła i kontakty (meta.js)
-docs/      – instrukcja (HTML, z której powstaje PDF)
+instrukcja/ – instrukcja dla właściciela (HTML, z której powstaje PDF)
 tests/     – testy automatyczne (Playwright/Chromium)
 tools/     – budowanie ZIP, ikon i PDF
 dostawa/   – gotowe pliki dla właściciela
@@ -37,7 +41,7 @@ dostawa/   – gotowe pliki dla właściciela
 ## Dla osoby technicznej (opcjonalnie)
 
 ```bash
-python3 -m http.server 8765 -d site     # podgląd lokalny: http://localhost:8765
+python3 -m http.server 8765 -d docs     # podgląd lokalny: http://localhost:8765
 node tests/static_check.js               # spójność treści (ścieżki rozmów, quizy, źródła)
 node tests/functional.js                 # pełne przejście kursu w Chromium (BASE=http://localhost:8765/)
 MOBILE=1 node tests/functional.js        # to samo w emulacji iPhone'a
@@ -45,4 +49,4 @@ python3 tools/build.py                   # dostawa/akademia-strona.zip (+ kontro
 node tools/make_pdf.js                   # dostawa/INSTRUKCJA-PUBLIKACJI.pdf
 ```
 
-Po zmianie treści: zaktualizuj `VERSION`/`BUILD` w `site/js/app.js` oraz datę weryfikacji w `site/js/content/meta.js`, uruchom testy i zbuduj nowy ZIP. Nowy plik w `site/` musi zostać dopisany do listy `FILES` w `site/sw.js` (sprawdza to `tools/build.py`).
+Po zmianie treści: zaktualizuj `VERSION`/`BUILD` w `docs/js/app.js` oraz datę weryfikacji w `docs/js/content/meta.js`, uruchom testy i zbuduj nowy ZIP. Nowy plik w `docs/` musi zostać dopisany do listy `FILES` w `docs/sw.js` (sprawdza to `tools/build.py`). PIN trenera jest zapisany tylko jako skrót (`TRAINER_PIN_HASH` w `docs/js/app.js`).

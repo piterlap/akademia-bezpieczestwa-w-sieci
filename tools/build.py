@@ -2,7 +2,7 @@
 Uruchamia tylko autor (właściciel kursu NIE musi tego robić – gotowy ZIP jest w katalogu dostawa/)."""
 import os, re, sys, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-SITE = os.path.join(ROOT, 'site')
+SITE = os.path.join(ROOT, 'docs')
 OUT = os.path.join(ROOT, 'dostawa')
 os.makedirs(OUT, exist_ok=True)
 

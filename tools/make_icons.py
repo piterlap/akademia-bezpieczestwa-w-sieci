@@ -1,7 +1,7 @@
 """Generuje ikony aplikacji (tarcza z ptaszkiem). Uruchamiane tylko przez autora."""
 from PIL import Image, ImageDraw
 import os, sys
-OUT = os.path.join(os.path.dirname(__file__), '..', 'site', 'icons')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'icons')
 os.makedirs(OUT, exist_ok=True)
 BG = (11, 18, 32); C1 = (56, 189, 248); C2 = (34, 197, 94)
 

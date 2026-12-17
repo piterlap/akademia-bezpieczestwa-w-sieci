@@ -1,6 +1,6 @@
 // Sprawdzenie spójności treści kursu (bez przeglądarki).
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const SITE = path.join(__dirname, '..', 'site');
+const SITE = path.join(__dirname, '..', 'docs');
 const ctx = { window: {}, console };
 ctx.window.window = ctx.window;
 vm.createContext(ctx);

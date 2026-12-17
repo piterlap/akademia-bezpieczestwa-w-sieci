@@ -33,7 +33,8 @@
   <b>Spis treści</b>
   <ol>
     <li><a href="#co">Co otrzymujesz</a></li>
-    <li><a href="#cf">Publikacja na Cloudflare Pages (zalecane)</a></li>
+    <li><a href="#gh">Publikacja na GitHub Pages (wybrana – Twoje repozytorium)</a></li>
+    <li><a href="#cf">Publikacja na Cloudflare Pages (alternatywa)</a></li>
     <li><a href="#nf">Publikacja na Netlify (alternatywa)</a></li>
     <li><a href="#link">Wysłanie linku rodzinie</a></li>
     <li><a href="#telefon">Dodanie kursu do ekranu głównego telefonu</a></li>
@@ -51,11 +52,33 @@
   <tr><th>Plik</th><th>Do czego służy</th></tr>
   <tr><td><b>akademia-strona.zip</b></td><td>Cała platforma kursu. Ten plik wgrywasz na Cloudflare Pages lub Netlify. <b>Nie zmieniaj jego zawartości.</b></td></tr>
   <tr><td><b>INSTRUKCJA-PUBLIKACJI.pdf</b></td><td>Ten dokument.</td></tr>
+  <tr><td>Repozytorium na GitHubie<br><span class="url">piterlap/akademia-bezpieczestwa-w-sieci</span></td><td>Źródło kursu. Przy publikacji przez GitHub Pages (rozdział 2) strona publikuje się prosto stąd – nie trzeba wgrywać pliku ZIP.</td></tr>
 </table>
-<div class="box info"><b>Czy potrzebny jest serwer, baza danych lub płatna usługa?</b> Nie. Platforma to tzw. strona statyczna: wszystkie ćwiczenia, quizy i zapisywanie postępów działają w przeglądarce uczestnika. Potrzebny jest tylko darmowy hosting stron statycznych (Cloudflare Pages lub Netlify), który zapewnia bezpieczny adres <b>https://</b>. Platforma nie wysyła żadnych danych uczestników, nie ma reklam ani statystyk odwiedzin.</div>
+<div class="box info"><b>Czy potrzebny jest serwer, baza danych lub płatna usługa?</b> Nie. Platforma to tzw. strona statyczna: wszystkie ćwiczenia, quizy i zapisywanie postępów działają w przeglądarce uczestnika. Potrzebny jest tylko darmowy hosting stron statycznych (GitHub Pages, Cloudflare Pages lub Netlify), który zapewnia bezpieczny adres <b>https://</b>. Platforma nie wysyła żadnych danych uczestników, nie ma reklam ani statystyk odwiedzin.</div>
 
-<h2 id="cf">2. Publikacja na Cloudflare Pages (zalecane)</h2>
-<p>Cloudflare Pages jest bezpłatne, szybkie w Polsce i nie ma limitu odwiedzin. Twój kurs dostanie adres w postaci <span class="url">https://nazwa-ktora-wybierzesz.pages.dev</span>.</p>
+<h2 id="gh">2. Publikacja na GitHub Pages (wybrana – Twoje repozytorium)</h2>
+<p>Kurs jest już w Twoim repozytorium na GitHubie i jest przygotowany do publikacji. Wystarczą dwa ustawienia, każde robione jednorazowo. Adres kursu będzie taki: <span class="url">https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/</span>.</p>
+<div class="box warn"><b>Ważne przed startem:</b> darmowe GitHub Pages działa tylko dla repozytorium <b>publicznego</b>. Wtedy każdy w internecie może zobaczyć kod i treść kursu (nie ma tam danych Twojej rodziny ani haseł). Postęp uczestników nadal zapisuje się wyłącznie na ich urządzeniach.</div>
+<h3>Krok A – ustaw repozytorium jako publiczne</h3>
+<ol class="steps">
+  <li>Zaloguj się na <span class="url">https://github.com</span> i otwórz <span class="url">https://github.com/piterlap/akademia-bezpieczestwa-w-sieci</span>.</li>
+  <li>Kliknij zakładkę <b class="btn">⚙ Settings</b> (Ustawienia) na górze repozytorium. Na telefonie może być ukryta pod przyciskiem <b class="btn">…</b>.</li>
+  <li>Zostań w sekcji <b>General</b> i przewiń na sam dół, do czerwonej ramki <b>Danger Zone</b>.</li>
+  <li>Przy <b>Change repository visibility</b> kliknij <b class="btn">Change visibility</b> → <b class="btn">Change to public</b>.</li>
+  <li>Potwierdź w kolejnych oknach (<b class="btn">I want to make this repository public</b>, <b class="btn">I have read and understand these effects</b>). GitHub może poprosić o wpisanie nazwy repozytorium lub kodu z aplikacji/SMS – postępuj zgodnie z ekranem.</li>
+</ol>
+<h3>Krok B – włącz stronę</h3>
+<ol class="steps">
+  <li>W <b class="btn">⚙ Settings</b> w menu po lewej kliknij <b class="btn">Pages</b> (w grupie „Code and automation”).</li>
+  <li>W sekcji <b>Build and deployment</b>, w polu <b>Source</b> wybierz <b class="btn">Deploy from a branch</b>.</li>
+  <li>W polu <b>Branch</b> wybierz gałąź <code>claude/lucid-carson-hvhtmg</code>, a obok folder <code>/docs</code>. Kliknij <b class="btn">Save</b>.</li>
+  <li>Odczekaj 1–3 minuty i odśwież stronę ustawień. Na górze pojawi się napis <b>„Your site is live at …”</b> i przycisk <b class="btn">Visit site</b>. Kliknij go – powinna otworzyć się strona główna kursu.</li>
+</ol>
+<div class="box ok"><b>Gotowe.</b> Twój jedyny link do kursu to <span class="url">https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/</span>. <b>Aktualizacje są automatyczne:</b> gdy autor wprowadzi poprawki w repozytorium, strona odświeży się sama w ciągu kilku minut – nie musisz nic wgrywać.</div>
+<div class="box info">Jeśli kiedyś poprawki zostaną połączone z główną gałęzią <code>main</code>, w tym samym miejscu (<b>Settings → Pages → Branch</b>) wybierz <code>main</code> i folder <code>/docs</code>. Adres się nie zmieni, więc postęp rodziny zostanie zachowany.</div>
+
+<h2 id="cf">3. Publikacja na Cloudflare Pages (alternatywa)</h2>
+<p>Jeśli nie chcesz, aby repozytorium było publiczne, możesz zamiast rozdziału 2 użyć Cloudflare Pages i pliku ZIP. Cloudflare Pages jest bezpłatne, szybkie w Polsce i nie ma limitu odwiedzin. Twój kurs dostanie adres w postaci <span class="url">https://nazwa-ktora-wybierzesz.pages.dev</span>.</p>
 
 <h3>Krok A – załóż darmowe konto (jednorazowo)</h3>
 <ol class="steps">
@@ -80,8 +103,8 @@
 <div class="box warn">Pierwsze otwarcie nowego adresu czasem trwa 1–2 minuty dłużej (adres „rozchodzi się” po internecie). Jeśli zobaczysz błąd, odczekaj chwilę i odśwież stronę.</div>
 <div class="box ok"><b>Gotowe.</b> Ten adres jest Twoim jedynym linkiem do kursu. Zapisz go w notatkach.</div>
 
-<h2 id="nf">3. Publikacja na Netlify (alternatywa)</h2>
-<p>Jeśli wolisz Netlify, wykonaj poniższe kroki zamiast rozdziału 2. Adres kursu będzie miał postać <span class="url">https://nazwa.netlify.app</span>.</p>
+<h2 id="nf">4. Publikacja na Netlify (alternatywa)</h2>
+<p>Jeśli wolisz Netlify, wykonaj poniższe kroki zamiast rozdziału 2 lub 3. Adres kursu będzie miał postać <span class="url">https://nazwa.netlify.app</span>.</p>
 <ol class="steps">
   <li><b>Rozpakuj</b> plik <b>akademia-strona.zip</b>: na Windows kliknij go prawym przyciskiem myszy → <b class="btn">Wyodrębnij wszystkie…</b> → <b class="btn">Wyodrębnij</b>. Na Macu kliknij plik dwukrotnie. Powstanie folder <b>akademia-strona</b> – w środku musi być plik <b>index.html</b>.</li>
   <li>Załóż darmowe konto na <span class="url">https://app.netlify.com/signup</span> (np. przyciskiem <b class="btn">Sign up with email</b>) i potwierdź e-mail.</li>
@@ -91,15 +114,15 @@
 </ol>
 <div class="box warn"><b>Ważne:</b> jeśli wgrasz stronę na Netlify Drop <b>bez zalogowania</b>, zostanie ona usunięta po około godzinie. Zawsze najpierw załóż konto i się zaloguj.</div>
 
-<h2 id="link">4. Wysłanie linku rodzinie</h2>
+<h2 id="link">5. Wysłanie linku rodzinie</h2>
 <ol class="steps">
-  <li>Skopiuj adres kursu (np. <span class="url">https://akademia-kowalskich.pages.dev</span>).</li>
-  <li>Wyślij go rodzinie SMS-em, e-mailem lub w komunikatorze. Przykładowa wiadomość:<br><i>„Cześć! Przygotowałem dla nas kurs bezpieczeństwa w internecie. Otwórz link: https://akademia-kowalskich.pages.dev – nie trzeba się rejestrować ani nic instalować. Postęp zapisuje się na Twoim telefonie. Pogadamy o nim w niedzielę!”</i></li>
+  <li>Skopiuj adres kursu (<span class="url">https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/</span>).</li>
+  <li>Wyślij go rodzinie SMS-em, e-mailem lub w komunikatorze. Przykładowa wiadomość:<br><i>„Cześć! Przygotowałem dla nas kurs bezpieczeństwa w internecie. Otwórz link: https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/ – nie trzeba się rejestrować ani nic instalować. Postęp zapisuje się na Twoim telefonie. Pogadamy o nim w niedzielę!”</i></li>
   <li>Najlepiej <b>dodatkowo zadzwoń</b> i powiedz, że link jest od Ciebie. Kurs uczy, żeby nie klikać linków bez sprawdzenia – to dobra okazja, by pokazać tę zasadę w praktyce 🙂</li>
 </ol>
 <div class="box info">Uczestnicy <b>nie podają żadnych danych</b>, nie zakładają kont i nie muszą niczego instalować. Kurs działa na iPhonie, iPadzie, telefonach z Androidem, komputerach z Windows i macOS – w przeglądarkach Safari, Chrome, Edge i Firefox.</div>
 
-<h2 id="telefon">5. Dodanie kursu do ekranu głównego telefonu</h2>
+<h2 id="telefon">6. Dodanie kursu do ekranu głównego telefonu</h2>
 <p>Dzięki temu kurs otwiera się jak zwykła aplikacja (ikona z tarczą) i działa także bez internetu. Instrukcja jest również w samym kursie: <b>Więcej</b> (na komputerze: <b>Ustawienia</b>) → <b>Aplikacja na telefonie</b>.</p>
 <table>
   <tr><th>Urządzenie</th><th>Co zrobić</th></tr>
@@ -109,7 +132,8 @@
   <tr><td>Firefox, Safari na Macu</td><td>Wystarczy dodać zakładkę (Firefox na komputerze nie instaluje aplikacji internetowych). Safari na macOS: menu <b>Plik → Dodaj do Docka</b>.</td></tr>
 </table>
 
-<h2 id="aktualizacja">6. Aktualizacja platformy</h2>
+<h2 id="aktualizacja">7. Aktualizacja platformy</h2>
+<div class="box ok"><b>GitHub Pages:</b> nic nie musisz robić – nowa wersja publikuje się sama po zmianie w repozytorium. Poniższe kroki dotyczą tylko Cloudflare i Netlify.</div>
 <p>Gdy otrzymasz nową wersję kursu (nowy plik <b>akademia-strona.zip</b>), opublikuj ją pod <b>tym samym adresem</b>. Uczestnicy nie muszą nic robić – przy następnym otwarciu kursu z internetem zobaczą nową wersję, a ich postęp zostanie zachowany.</p>
 <h3>Cloudflare Pages</h3>
 <ol class="steps">
@@ -127,53 +151,57 @@
 </ol>
 <div class="box info"><b>Cofnięcie zmian:</b> obie usługi pamiętają poprzednie wersje. W Cloudflare: zakładka <b>Deployments</b> → przy starszej wersji <b>⋯</b> → <b>Rollback to this deployment</b>. W Netlify: <b>Deploys</b> → kliknij starszą wersję → <b>Publish deploy</b>.</div>
 
-<h2 id="kopia">7. Kopie zapasowe</h2>
+<h2 id="kopia">8. Kopie zapasowe</h2>
 <h3>Kopia platformy (Twoja)</h3>
 <ul>
   <li>Zachowaj każdy otrzymany plik <b>akademia-strona.zip</b> w bezpiecznym miejscu – np. na dysku w chmurze (Google Drive, OneDrive, iCloud) i na pendrivie. Dopisz do nazwy datę, np. <code>akademia-strona-2026-12-17.zip</code>.</li>
-  <li>Ten plik to <b>kompletna kopia</b> kursu. W razie problemów z kontem możesz go w 5 minut opublikować ponownie (rozdział 2 lub 3).</li>
+  <li>Ten plik to <b>kompletna kopia</b> kursu. W razie problemów możesz go w 5 minut opublikować na Cloudflare lub Netlify (rozdział 3 lub 4). Przy GitHub Pages kopią jest także samo repozytorium.</li>
   <li>Zapisz w notatkach: adres kursu, nazwę usługi (Cloudflare/Netlify) i e-mail konta. Hasło przechowuj w menedżerze haseł.</li>
 </ul>
 <h3>Kopia postępów uczestnika</h3>
 <p>Każdy uczestnik może sam zapisać kopię swoich wyników: <b>Więcej</b> (na komputerze: <b>Ustawienia</b>) → <b>Zapisz kopię postępu</b>. Powstanie mały plik <code>.json</code>. Aby przenieść postęp na inne urządzenie lub odtworzyć go: <b>Ustawienia → Wczytaj kopię postępu</b> i wybierz ten plik. Plik zawiera tylko wyniki kursu (i ewentualnie imię wpisane na certyfikacie).</p>
 
-<h2 id="postep">8. Gdzie zapisuje się postęp uczestników</h2>
+<h2 id="postep">9. Gdzie zapisuje się postęp uczestników</h2>
 <ul>
   <li>Postęp (punkty, odznaki, wyniki) zapisuje się <b>na urządzeniu i w przeglądarce uczestnika</b> (tzw. pamięć lokalna). Nie trafia do Ciebie ani na żaden serwer.</li>
-  <li>Postęp <b>nie synchronizuje się</b> między urządzeniami: telefon i komputer mają osobne wyniki. Do przeniesienia służy kopia postępu (rozdział 7).</li>
+  <li>Postęp <b>nie synchronizuje się</b> między urządzeniami: telefon i komputer mają osobne wyniki. Do przeniesienia służy kopia postępu (rozdział 8).</li>
   <li>Wyczyszczenie danych przeglądarki lub tryb prywatny/incognito usuwa postęp.</li>
-  <li>Na iPhonie Safari może usunąć dane strony, która nie była otwierana przez kilka tygodni. Kurs dodany do ekranu głównego jest chroniony lepiej – dlatego warto go dodać (rozdział 5) i od czasu do czasu zapisać kopię postępu.</li>
+  <li>Na iPhonie Safari może usunąć dane strony, której nie otwierano przez ok. 7 dni korzystania z przeglądarki. Kurs dodany do ekranu głównego jest chroniony lepiej – dlatego warto go dodać (rozdział 6) i od czasu do czasu zapisać kopię postępu.</li>
 </ul>
 <div class="box info"><b>Czy można mieć wspólną tablicę wyników całej rodziny?</b> Wymagałoby to serwera i kont uczestników, czego świadomie unikamy (prywatność, prostota). Najprostsze rozwiązanie: uczestnicy pokazują swój ekran <b>Osiągnięcia</b> lub certyfikat podczas wideorozmowy albo wysyłają jego zrzut ekranu.</div>
 
-<h2 id="trener">9. Prowadzenie zajęć przez wideorozmowę (panel trenera)</h2>
+<h2 id="trener">10. Prowadzenie zajęć przez wideorozmowę (panel trenera)</h2>
 <ol class="steps">
-  <li>Otwórz kurs na komputerze i w menu kliknij <b class="btn">Trener</b>.</li>
+  <li>Panel trenera jest <b>ukryty</b> – uczestnicy nie widzą go w menu. Otwórz w przeglądarce adres kursu z dopiskiem <code>#/trener</code>: <span class="url">https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/#/trener</span>.</li>
+  <li>Wpisz <b>kod PIN</b> (otrzymałeś go od autora kursu w wiadomości – nie zapisuj go w miejscach publicznych ani w grupowym czacie rodziny). Kod możesz podać wybranym osobom, które mają współprowadzić zajęcia.</li>
+  <li>Po wpisaniu PIN-u panel pozostaje otwarty <b>na tym urządzeniu</b>. Jeśli korzystasz z cudzego komputera, po zajęciach kliknij na dole panelu <b class="btn">Zablokuj panel na tym urządzeniu</b>.</li>
   <li>Włącz <b>Tryb prezentacji</b> (większe litery – lepiej widoczne podczas udostępniania ekranu) i, jeśli chcesz, <b>Pokazuj prawidłowe odpowiedzi</b> (przy odpowiedziach pojawią się znaczniki ✔ – tylko na Twoim ekranie).</li>
   <li>W rozmowie wideo (np. WhatsApp, Messenger, Google Meet, Teams, Zoom) wybierz <b>Udostępnij ekran</b> i pokaż okno przeglądarki z kursem.</li>
   <li>Przy każdym module znajdziesz: podsumowanie, najważniejsze punkty, <b>Pytania do rodziny</b>, wskazówki prowadzenia i przyciski otwierające poszczególne kroki lekcji oraz ćwiczenia.</li>
   <li><b>Wspólny test wiedzy</b>: przycisk w panelu trenera. Pokazujesz pytanie, każdy mówi swoją odpowiedź, potem klikasz „Pokaż odpowiedź”. Wyniki wspólnego testu nie zapisują się w postępie.</li>
   <li>Po zajęciach wyłącz tryb trenera (przycisk <b>Wyłącz</b> na pasku u góry), żeby na Twoim urządzeniu znów nie było widać odpowiedzi.</li>
 </ol>
+<div class="box warn"><b>Uczciwie o zabezpieczeniu:</b> PIN to „zasłonka” przed ciekawskimi, a nie prawdziwe zabezpieczenie – cała strona działa w przeglądarce, więc osoba z wiedzą techniczną mogłaby go obejść. W rodzinnym kursie edukacyjnym to wystarcza. Zmiana PIN-u wymaga drobnej zmiany w kodzie przez autora.</div>
+<div class="box info"><b>Czy jako trener widzisz postępy rodziny?</b> Nie – postępy są zapisane tylko na urządzeniach uczestników. Poproś, by na wideorozmowie pokazali ekran <b>Osiągnięcia</b> lub wysłali jego zrzut ekranu.</div>
 
-<h2 id="sprawdz">10. Sprawdzenie po publikacji (5 minut)</h2>
+<h2 id="sprawdz">11. Sprawdzenie po publikacji (5 minut)</h2>
 <p>Platforma została przetestowana automatycznie (Chrome/Chromium na komputerze i w emulacji iPhone’a i Androida). Mimo to po publikacji warto raz sprawdzić ją na prawdziwych urządzeniach rodziny:</p>
 <ol class="steps">
   <li>Otwórz link na iPhonie (Safari) i na telefonie z Androidem (Chrome).</li>
   <li>Wejdź w Moduł 1 → krok „Symulacja” i wykonaj jedno ćwiczenie. Sprawdź, czy na stronie głównej przybyło punktów.</li>
   <li>Zamknij przeglądarkę, otwórz kurs ponownie – punkty powinny zostać.</li>
-  <li>Dodaj kurs do ekranu głównego (rozdział 5) i otwórz go z ikony.</li>
+  <li>Dodaj kurs do ekranu głównego (rozdział 6) i otwórz go z ikony.</li>
   <li>Na komputerze otwórz link w Edge lub Firefoksie i przejdź do „Pomoc” – powinien pojawić się przewodnik „Co się stało?”.</li>
 </ol>
 
-<h2 id="problemy">11. Najczęstsze problemy</h2>
+<h2 id="problemy">12. Najczęstsze problemy</h2>
 <table>
   <tr><th>Problem</th><th>Rozwiązanie</th></tr>
-  <tr><td>Po publikacji widać „404” lub pustą stronę.</td><td>Sprawdź, czy wgrałeś plik <b>akademia-strona.zip</b> (Cloudflare) lub folder, w którym <b>bezpośrednio</b> jest index.html (Netlify). Jeśli w Netlify wgrałeś folder zawierający kolejny folder – wgraj ten wewnętrzny.</td></tr>
+  <tr><td>Po publikacji widać „404” lub pustą stronę.</td><td><b>GitHub Pages:</b> sprawdź w Settings → Pages, czy wybrana jest gałąź <code>claude/lucid-carson-hvhtmg</code> i folder <code>/docs</code>, i odczekaj kilka minut. <b>Cloudflare/Netlify:</b> Sprawdź, czy wgrałeś plik <b>akademia-strona.zip</b> (Cloudflare) lub folder, w którym <b>bezpośrednio</b> jest index.html (Netlify). Jeśli w Netlify wgrałeś folder zawierający kolejny folder – wgraj ten wewnętrzny.</td></tr>
   <tr><td>Po aktualizacji ktoś nadal widzi starą wersję.</td><td>Niech zamknie kurs i otworzy go ponownie przy włączonym internecie (czasem dwa razy). Na komputerze można też nacisnąć Ctrl+F5 (Mac: Cmd+Shift+R).</td></tr>
   <tr><td>Uczestnikowi „zniknął” postęp.</td><td>Najczęściej otworzył kurs w innej przeglądarce, w trybie prywatnym lub wyczyścił dane przeglądarki. Jeśli ma kopię postępu – wczytaj ją w Ustawieniach.</td></tr>
   <tr><td>Na iPhonie nie ma opcji „Do ekranu początkowego”.</td><td>Link musi być otwarty w <b>Safari</b> (nie w podglądzie wewnątrz Messengera/Facebooka). Stuknij „Otwórz w Safari”, a potem Udostępnij → Do ekranu początkowego.</td></tr>
-  <tr><td>Chcę zmienić adres kursu.</td><td>Najprościej utworzyć nowy projekt z nową nazwą (rozdział 2) i wysłać rodzinie nowy link. Postęp uczestników jest przypisany do adresu – na nowym adresie zaczną od zera (mogą przenieść postęp kopią z rozdziału 7).</td></tr>
+  <tr><td>Chcę zmienić adres kursu.</td><td>Najprościej utworzyć nowy projekt z nową nazwą (rozdział 3) i wysłać rodzinie nowy link. Postęp uczestników jest przypisany do adresu – na nowym adresie zaczną od zera (mogą przenieść postęp kopią z rozdziału 7).</td></tr>
   <tr><td>Chcę własną domenę (np. akademia-kowalskich.pl).</td><td>To opcjonalne i płatne (zakup domeny). W Cloudflare: projekt → <b>Custom domains</b> → <b>Set up a custom domain</b> i postępuj zgodnie z instrukcją na ekranie.</td></tr>
   <tr><td>Numer telefonu lub adres instytucji w kursie się zmienił.</td><td>Daty weryfikacji są podane w kursie (zakładka „Źródła”). Zgłoś zmianę autorowi platformy – po poprawce otrzymasz nowy ZIP i zaktualizujesz kurs jak w rozdziale 6.</td></tr>
 </table>
