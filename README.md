@@ -14,6 +14,7 @@ Alternatywnie (Cloudflare Pages / Netlify) wszystko jest w katalogu **`dostawa/`
 |---|---|
 | `dostawa/akademia-strona.zip` | Gotowa platforma. Wgraj ten plik na Cloudflare Pages (albo rozpakuj i wgraj na Netlify). |
 | `dostawa/INSTRUKCJA-PUBLIKACJI.pdf` | Instrukcja krok po kroku: publikacja, link dla rodziny, dodanie do ekranu telefonu, aktualizacja, kopie zapasowe. |
+| `dostawa/INSTRUKCJA-DLA-UCZESTNIKOW.pdf` | Instrukcja dla uczestników korzystających z komputera: duże litery, zrzuty ekranu z zaznaczonymi przyciskami. Można ją dołączyć do maila z linkiem lub wydrukować. |
 
 Nie trzeba niczego instalować ani programować. Uczestnicy nie zakładają kont i nie podają żadnych danych – postęp zapisuje się na ich urządzeniu.
 
