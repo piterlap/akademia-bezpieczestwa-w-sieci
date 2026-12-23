@@ -14,16 +14,19 @@ for d, _, fs in os.walk(SITE):
         files.append(os.path.relpath(os.path.join(d, f), SITE).replace(os.sep, '/'))
 files.sort()
 
-# Kontrola: lista plików w sw.js musi odpowiadać plikom strony
-sw = open(os.path.join(SITE, 'sw.js'), encoding='utf-8').read()
-listed = re.findall(r"'([^']+)'", sw.split('var FILES = [')[1].split('];')[0])
-listed = [x for x in listed if x != './']
-need = [f for f in files if f not in ('sw.js', '_headers')]
-missing = [f for f in listed if f not in files]
-unlisted = [f for f in need if f not in listed]
-if missing or unlisted:
-    print('BŁĄD sw.js – brakujące pliki:', missing, 'niewymienione:', unlisted)
-    sys.exit(1)
+# Kontrola: lista plików w każdym sw.js musi odpowiadać plikom danej strony
+def check(prefix, own, skip):
+    sw = open(os.path.join(SITE, prefix, 'sw.js'), encoding='utf-8').read()
+    listed = re.findall(r"'([^']+)'", sw.split('var FILES = [')[1].split('];')[0])
+    listed = [x for x in listed if x != './']
+    missing = [f for f in listed if f not in own]
+    unlisted = [f for f in own if f not in skip and f not in listed]
+    if missing or unlisted:
+        print('BŁĄD', prefix + 'sw.js – brakujące pliki:', missing, 'niewymienione:', unlisted)
+        sys.exit(1)
+SUB = 'gotowi/'
+check('', [f for f in files if not f.startswith(SUB)], ('sw.js', '_headers'))
+check(SUB, [f[len(SUB):] for f in files if f.startswith(SUB)], ('sw.js', 'font/OFL.txt'))
 
 zpath = os.path.join(OUT, 'akademia-strona.zip')
 if os.path.exists(zpath):

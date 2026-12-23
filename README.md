@@ -28,6 +28,12 @@ Nie trzeba niczego instalować ani programować. Uczestnicy nie zakładają kont
 - panel trenera do prowadzenia zajęć przez wideorozmowę, pytania do rodziny, wspólny test,
 - PWA (dodanie do ekranu głównego, działanie offline), jasny/ciemny motyw, powiększanie tekstu.
 
+## Krótka wersja: „Gotowi na kryzys”
+
+Osobny link: **https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/gotowi/** (folder `docs/gotowi/`)
+
+10 trudnych sytuacji po 2–4 decyzje: wycieki danych, oszustwa z AI, awarie płatności i prądu. Każda kończy się jednym wnioskiem, a całość podsumowaniem „co mnie złapało” i rodzinnym planem awaryjnym do druku. Własny postęp, niezależny od kursu. Treść: `docs/gotowi/tresc.js`, test: `node tests/gotowi.js`, ikony i PDF planu: `node tools/gotowi_pliki.js`. Projekt: `projekt/2026-12-23-gotowi-na-kryzys.md`. Krój pisma: Atkinson Hyperlegible Next (SIL OFL, `docs/gotowi/font/OFL.txt`).
+
 ## Struktura repozytorium
 
 ```
