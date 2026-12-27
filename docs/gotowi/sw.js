@@ -43,10 +43,13 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(new Promise(function (resolve) {
     var settled = false;
     function fromCache() {
-      return caches.match(req, { ignoreSearch: true }).then(function (r) {
-        if (r) return r;
-        if (req.mode === 'navigate') return caches.match('index.html');
-        return undefined;
+      // najpierw własna kopia: pamięć podręczna jest wspólna dla wszystkich stron Akademii
+      return caches.open(CACHE).then(function (c) {
+        return c.match(req, { ignoreSearch: true }).then(function (r) {
+          return r || caches.match(req, { ignoreSearch: true });
+        }).then(function (r) {
+          return r || (req.mode === 'navigate' ? c.match('index.html') : undefined);
+        });
       });
     }
     // Gdy sieć jest bardzo wolna, po 5 s pokaż wersję z pamięci.

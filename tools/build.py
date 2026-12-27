@@ -24,9 +24,10 @@ def check(prefix, own, skip):
     if missing or unlisted:
         print('BŁĄD', prefix + 'sw.js – brakujące pliki:', missing, 'niewymienione:', unlisted)
         sys.exit(1)
-SUB = 'gotowi/'
-check('', [f for f in files if not f.startswith(SUB)], ('sw.js', '_headers'))
-check(SUB, [f[len(SUB):] for f in files if f.startswith(SUB)], ('sw.js', 'font/OFL.txt'))
+SUBS = ('gotowi/', 'lista/')
+check('', [f for f in files if not f.startswith(SUBS)], ('sw.js', '_headers'))
+for sub in SUBS:
+    check(sub, [f[len(sub):] for f in files if f.startswith(sub)], ('sw.js', 'font/OFL.txt'))
 
 zpath = os.path.join(OUT, 'akademia-strona.zip')
 if os.path.exists(zpath):

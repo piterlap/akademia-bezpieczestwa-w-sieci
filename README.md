@@ -34,6 +34,12 @@ Osobny link: **https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/gotowi/
 
 10 trudnych sytuacji po 2–4 decyzje: wycieki danych, oszustwa z AI, awarie płatności i prądu. Każda kończy się jednym wnioskiem, a całość podsumowaniem „co mnie złapało” i rodzinnym planem awaryjnym do druku. Własny postęp, niezależny od kursu. Treść: `docs/gotowi/tresc.js`, test: `node tests/gotowi.js`, ikony i PDF planu: `node tools/gotowi_pliki.js`. Projekt: `projekt/2026-12-23-gotowi-na-kryzys.md`. Krój pisma: Atkinson Hyperlegible Next (SIL OFL, `docs/gotowi/font/OFL.txt`).
 
+## Lista do odhaczania: „Lista na czas awarii”
+
+Osobny link: **https://piterlap.github.io/akademia-bezpieczestwa-w-sieci/lista/** (folder `docs/lista/`)
+
+40 punktów kanadyjskiej listy [Digital Disruption Checklist](https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist) po polsku: przy każdym „Dlaczego to ważne”, „Jak się do tego zabrać” i wskazówki dla Polski. Nieoficjalne tłumaczenie i adaptacja. Własny postęp, działa offline i jako ikona na telefonie. Do druku: `docs/lista/lista.pdf` (2 strony) i `docs/lista/lista-z-wyjasnieniami.pdf`. Treść: `docs/lista/tresc.js`, test: `node tests/lista.js`, ikony i PDF-y (po zmianie treści): `node tools/lista_pliki.js`.
+
 ## Struktura repozytorium
 
 ```
